@@ -11,5 +11,9 @@ export function shareCardVersion(stats: PublicStats): string {
     ots.tidak,
     ots.belumDaftar,
     ots.bertaawun,
+    ...stats.perClass.map(
+      (row) =>
+        `${row.classId.slice(0, 6)}:${row.count}:${row.participationPercent}:${row.fathers.hadirPercent}`,
+    ),
   ].join("-");
 }

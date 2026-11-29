@@ -30,13 +30,48 @@ import {
   waLink,
 } from "@/lib/format";
 import { safePublicStats, safeSettings } from "@/lib/safe";
+import { shareCardVersion } from "@/lib/share-card";
 import { getStore } from "@/lib/store";
 
-export const metadata: Metadata = {
-  title: "Verifikasi Ta'awun Publik",
-  description:
-    "Rekap pembayaran Ta'awun Maqom Kuttab Al Fatih Lampung yang bukti transfernya sudah diunggah, lengkap dengan status verifikasi, nama tersamarkan, dan waktu unggah bukti.",
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const classId = first(params.kelas);
+  const settings = await safeSettings();
+  const stats = await safePublicStats(settings.target_amount);
+  const classRow = classId
+    ? stats.perClass.find((row) => row.classId === classId)
+    : undefined;
+  const image = `/api/share-card?v=${shareCardVersion(stats)}${
+    classRow ? `&kelas=${classRow.classId}` : ""
+  }`;
+  const title = classRow
+    ? `Rekap ${classRow.className} — Verifikasi Ta'awun`
+    : "Verifikasi Ta'awun Publik";
+
+  return {
+    title,
+    description:
+      "Rekap pembayaran Ta'awun Maqom Kuttab Al Fatih Lampung yang bukti transfernya sudah diunggah, lengkap dengan status verifikasi, nama tersamarkan, dan waktu unggah bukti.",
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description: "Rekap keikutsertaan dan Ta'awun kelas ini.",
+      siteName: settings.site_name,
+      type: "website",
+      locale: "id_ID",
+      images: [{ url: image, width: 400, height: 400, alt: "Kartu rekap kelas" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      images: [image],
+    },
+  };
+}
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;

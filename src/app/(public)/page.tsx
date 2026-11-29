@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "id_ID",
       images: [
-        { url: image, width: 1200, height: 630, alt: "Kartu perolehan Ta'awun" },
+        { url: image, width: 400, height: 400, alt: "Kartu perolehan Ta'awun" },
       ],
     },
     twitter: {
