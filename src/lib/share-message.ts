@@ -69,6 +69,7 @@ export function buildClassShareMessage({
   eligibleFathers,
   participatingFathers,
   participationPercent,
+  fathers,
   url,
 }: {
   className: string;
@@ -77,15 +78,28 @@ export function buildClassShareMessage({
   eligibleFathers: number;
   participatingFathers: number;
   participationPercent: number;
+  fathers?: {
+    total: number;
+    hadir: number;
+    registered: number;
+    notRegistered: number;
+    hadirPercent: number;
+  };
   url: string;
 }) {
+  const attendanceLine = fathers
+    ? `🏃 Akan hadir: *${fathers.hadirPercent}%* (${fathers.hadir}/${fathers.total} ayah) · ` +
+      `sudah mendaftar *${fathers.registered}*, belum *${fathers.notRegistered}*\n`
+    : "";
   return (
     `📢 *KEIKUTSERTAAAN KELAS ${className.toUpperCase()}*\n` +
     `_Kuttab Al Fatih Lampung PA_\n\n` +
     `Alhamdulillah, Ta'awun kelas ini sudah mencapai *${formatRupiah(total)}* ` +
     `dari *${count} kontribusi*.\n` +
     `👥 Partisipasi ayah: *${participatingFathers}/${eligibleFathers}* ` +
-    `*(${participationPercent}%)*\n\n` +
+    `*(${participationPercent}%)*\n` +
+    attendanceLine +
+    `\n` +
     `👉 *Lihat rekap kelas:*\n${url}\n` +
     `🔑 Masukkan kode keamanan: *Bismillah*\n\n` +
     `Yuk, gerakkan kelas kita agar semua ayah ikut berta'awun. 😊`

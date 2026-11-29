@@ -237,6 +237,16 @@ export interface AuditLog {
   created_at: string;
 }
 
+export interface ClassAttendanceSummary {
+  total: number;
+  registered: number;
+  notRegistered: number;
+  hadir: number;
+  tidak: number;
+  belumMemilih: number;
+  hadirPercent: number;
+}
+
 export interface OtsSummary {
   /** Total keluarga OTS unik dari daftar santri (satu ayah = satu keluarga). */
   total: number;
@@ -267,6 +277,7 @@ export interface PublicStats {
     eligibleFathers: number;
     participatingFathers: number;
     participationPercent: number;
+    fathers: ClassAttendanceSummary;
   }>;
   umumTotal: number;
   umumCount: number;
@@ -299,6 +310,7 @@ export interface VerificationData {
   rows: VerificationRow[];
   classTotal: number;
   classCount: number;
+  fathers: ClassAttendanceSummary;
 }
 
 export interface RegistrationChildInput {

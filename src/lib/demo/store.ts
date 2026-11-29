@@ -839,6 +839,15 @@ export const demoStore: Store = {
           eligibleFathers: 0,
           participatingFathers: 0,
           participationPercent: 0,
+          fathers: {
+            total: 0,
+            registered: 0,
+            notRegistered: 0,
+            hadir: 0,
+            tidak: 0,
+            belumMemilih: 0,
+            hadirPercent: 0,
+          },
         }));
 
       return {
@@ -958,6 +967,15 @@ export const demoStore: Store = {
         rows,
         classTotal: rows.reduce((total, row) => total + row.amount, 0),
         classCount: rows.length,
+        fathers: {
+          total: 0,
+          registered: 0,
+          notRegistered: 0,
+          hadir: 0,
+          tidak: 0,
+          belumMemilih: 0,
+          hadirPercent: 0,
+        },
       };
     });
   },

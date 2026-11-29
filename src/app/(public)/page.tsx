@@ -119,6 +119,15 @@ export default async function HomePage() {
       eligibleFathers: row?.eligibleFathers ?? 0,
       participatingFathers: row?.participatingFathers ?? 0,
       participationPercent: row?.participationPercent ?? 0,
+      fathers: row?.fathers ?? {
+        total: 0,
+        registered: 0,
+        notRegistered: 0,
+        hadir: 0,
+        tidak: 0,
+        belumMemilih: 0,
+        hadirPercent: 0,
+      },
     };
   });
 
@@ -498,6 +507,7 @@ export default async function HomePage() {
                             eligibleFathers={row.eligibleFathers}
                             participatingFathers={row.participatingFathers}
                             participationPercent={row.participationPercent}
+                            fathers={row.fathers}
                             compact
                           />
                         </div>

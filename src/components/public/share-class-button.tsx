@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ export function ShareClassButton({
   eligibleFathers,
   participatingFathers,
   participationPercent,
+  fathers,
   compact = false,
 }: {
   classId: string;
@@ -22,6 +23,13 @@ export function ShareClassButton({
   eligibleFathers: number;
   participatingFathers: number;
   participationPercent: number;
+  fathers?: {
+    total: number;
+    hadir: number;
+    registered: number;
+    notRegistered: number;
+    hadirPercent: number;
+  };
   compact?: boolean;
 }) {
   function share() {
@@ -33,6 +41,7 @@ export function ShareClassButton({
       eligibleFathers,
       participatingFathers,
       participationPercent,
+      fathers,
       url,
     });
     const popup = window.open(

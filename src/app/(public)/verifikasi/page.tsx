@@ -79,6 +79,15 @@ export default async function VerificationPage({
       rows: [],
       classTotal: 0,
       classCount: 0,
+      fathers: {
+        total: 0,
+        registered: 0,
+        notRegistered: 0,
+        hadir: 0,
+        tidak: 0,
+        belumMemilih: 0,
+        hadirPercent: 0,
+      },
     };
   }
 
@@ -256,6 +265,7 @@ export default async function VerificationPage({
                         eligibleFathers={row.eligibleFathers}
                         participatingFathers={row.participatingFathers}
                         participationPercent={row.participationPercent}
+                        fathers={row.fathers}
                         compact
                       />
                     </div>
@@ -315,6 +325,7 @@ export default async function VerificationPage({
                           eligibleFathers={row.eligibleFathers}
                           participatingFathers={row.participatingFathers}
                           participationPercent={row.participationPercent}
+                          fathers={row.fathers}
                           compact
                         />
                       </div>
@@ -394,6 +405,26 @@ export default async function VerificationPage({
               <Clock className="h-3 w-3" /> {waitingCount} menunggu
             </Badge>
           </div>
+        </div>
+
+        <div className="no-print border-b border-stone-100 bg-emerald-50/60 px-5 py-3.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-xs font-extrabold text-emerald-950">Akan hadir</p>
+            <p className="text-sm font-extrabold text-emerald-900">
+              {data.fathers.hadirPercent}%
+            </p>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+            <div
+              className="h-full rounded-full bg-emerald-600"
+              style={{ width: `${Math.min(100, Math.max(0, data.fathers.hadirPercent))}%` }}
+            />
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-emerald-900/80">
+            {data.fathers.hadir} dari {data.fathers.total} ayah di kelas ini akan hadir ·{" "}
+            <span className="font-bold">{data.fathers.registered} sudah mendaftar</span> ·{" "}
+            <span className="font-bold">{data.fathers.notRegistered} belum mendaftar</span>
+          </p>
         </div>
 
         {data.rows.length === 0 ? (

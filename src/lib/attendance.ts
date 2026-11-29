@@ -1,4 +1,9 @@
-import type { Family, OtsSummary, StudentDirectoryEntry } from "@/lib/types";
+import type {
+  ClassAttendanceSummary,
+  Family,
+  OtsSummary,
+  StudentDirectoryEntry,
+} from "@/lib/types";
 
 export type AttendanceStatus = "hadir" | "tidak" | "belum";
 
@@ -68,6 +73,54 @@ export function buildAttendance(
       };
     })
     .sort((a, b) => a.fatherName.localeCompare(b.fatherName));
+}
+
+/**
+ * Ringkasan calon peserta Maqom dari satu kelas. Satu ayah unik di daftar
+ * santri dihitung sebagai satu keluarga.
+ */
+export function buildClassAttendance(
+  entries: StudentDirectoryEntry[],
+  families: Family[],
+  className: string,
+): ClassAttendanceSummary {
+  const wanted = className.trim().toLowerCase();
+  const fathers = new Set<string>();
+  for (const entry of entries) {
+    if (entry.class_name?.trim().toLowerCase() !== wanted) continue;
+    const key = normalizeFather(entry.father_name);
+    if (key) fathers.add(key);
+  }
+
+  const familyByFather = new Map<string, Family>();
+  for (const family of families) {
+    const key = normalizeFather(family.parent_name);
+    if (key && !familyByFather.has(key)) familyByFather.set(key, family);
+  }
+
+  let registered = 0;
+  let hadir = 0;
+  let tidak = 0;
+  let belumMemilih = 0;
+  for (const father of fathers) {
+    const family = familyByFather.get(father);
+    if (!family) continue;
+    registered += 1;
+    const status = attendanceStatus(family.account_type);
+    if (status === "hadir") hadir += 1;
+    else if (status === "tidak") tidak += 1;
+    else belumMemilih += 1;
+  }
+
+  return {
+    total: fathers.size,
+    registered,
+    notRegistered: fathers.size - registered,
+    hadir,
+    tidak,
+    belumMemilih,
+    hadirPercent: fathers.size > 0 ? Math.round((hadir / fathers.size) * 100) : 0,
+  };
 }
 
 /**

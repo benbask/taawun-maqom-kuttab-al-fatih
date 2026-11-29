@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
-import { buildOtsSummary, normalizeFather } from "@/lib/attendance";
+import { buildClassAttendance, buildOtsSummary, normalizeFather } from "@/lib/attendance";
 import { supabaseServiceKey, supabaseUrl, UPLOAD_MAX_BYTES } from "@/lib/env";
 import { defaultSettings } from "@/lib/demo/defaults";
 import { maskName } from "@/lib/format";
@@ -961,6 +961,11 @@ export const supabaseStore: Store = {
                     100),
                 )
               : 0,
+          fathers: buildClassAttendance(
+            directoryRows as StudentDirectoryEntry[],
+            familyRows as Family[],
+            cls.name,
+          ),
         })),
       umumTotal,
       umumCount,
@@ -997,8 +1002,27 @@ export const supabaseStore: Store = {
         rows: [],
         classTotal: 0,
         classCount: 0,
+        fathers: {
+          total: 0,
+          registered: 0,
+          notRegistered: 0,
+          hadir: 0,
+          tidak: 0,
+          belumMemilih: 0,
+          hadirPercent: 0,
+        },
       };
     }
+
+    const [directoryRows, familyRows] = await Promise.all([
+      must(await db().from("student_directory").select("*")),
+      must(await db().from("families").select("*")),
+    ]);
+    const fathers = buildClassAttendance(
+      directoryRows as StudentDirectoryEntry[],
+      familyRows as Family[],
+      selectedClassName ?? "",
+    );
 
     const invoices = must(
       await db()
@@ -1119,6 +1143,7 @@ export const supabaseStore: Store = {
       rows,
       classTotal: rows.reduce((value, row) => value + row.amount, 0),
       classCount: rows.length,
+      fathers,
     };
   },
 
