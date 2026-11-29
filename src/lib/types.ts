@@ -264,6 +264,9 @@ export interface PublicStats {
     total: number;
     count: number;
     zeroCount: number;
+    eligibleFathers: number;
+    participatingFathers: number;
+    participationPercent: number;
   }>;
   umumTotal: number;
   umumCount: number;

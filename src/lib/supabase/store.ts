@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
-import { buildOtsSummary } from "@/lib/attendance";
+import { buildOtsSummary, normalizeFather } from "@/lib/attendance";
 import { supabaseServiceKey, supabaseUrl, UPLOAD_MAX_BYTES } from "@/lib/env";
 import { defaultSettings } from "@/lib/demo/defaults";
 import { maskName } from "@/lib/format";
@@ -903,6 +903,36 @@ export const supabaseStore: Store = {
       }
     }
 
+    // Keikutsertaan per kelas: ayah unik dari daftar santri sebagai denumerator,
+    // ayah yang sudah mengunggah bukti sebagai pembilang.
+    const fathersByClass = new Map<string, Set<string>>();
+    for (const entry of directoryRows as Array<Record<string, unknown>>) {
+      const className = String(entry.class_name ?? "").trim().toLowerCase();
+      const father = normalizeFather(String(entry.father_name ?? ""));
+      if (!className || !father) continue;
+      const set = fathersByClass.get(className) ?? new Set<string>();
+      set.add(father);
+      fathersByClass.set(className, set);
+    }
+    const familyIdsByFather = new Map<string, Set<string>>();
+    for (const family of familyRows as Array<Record<string, unknown>>) {
+      const father = normalizeFather(String(family.parent_name ?? ""));
+      if (!father) continue;
+      const set = familyIdsByFather.get(father) ?? new Set<string>();
+      if (family.id) set.add(String(family.id));
+      familyIdsByFather.set(father, set);
+    }
+    const participation = new Map<string, { eligible: number; joined: number }>();
+    for (const cls of classes) {
+      const fathers = fathersByClass.get(cls.name.trim().toLowerCase()) ?? new Set<string>();
+      let joined = 0;
+      for (const father of fathers) {
+        const ids = familyIdsByFather.get(father);
+        if (ids && [...ids].some((id) => donorIds.has(id))) joined += 1;
+      }
+      participation.set(cls.id, { eligible: fathers.size, joined });
+    }
+
     return {
       total,
       target: settings.target_amount,
@@ -921,6 +951,16 @@ export const supabaseStore: Store = {
           total: perClassMap.get(cls.id)?.total ?? 0,
           count: perClassMap.get(cls.id)?.count ?? 0,
           zeroCount: perClassMap.get(cls.id)?.zeroCount ?? 0,
+          eligibleFathers: participation.get(cls.id)?.eligible ?? 0,
+          participatingFathers: participation.get(cls.id)?.joined ?? 0,
+          participationPercent:
+            (participation.get(cls.id)?.eligible ?? 0) > 0
+              ? Math.round(
+                  (((participation.get(cls.id)?.joined ?? 0) /
+                    (participation.get(cls.id)?.eligible ?? 1)) *
+                    100),
+                )
+              : 0,
         })),
       umumTotal,
       umumCount,

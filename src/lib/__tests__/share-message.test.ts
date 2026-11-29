@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { formatRupiah } from "@/lib/format";
-import { buildWhatsAppShareMessage } from "@/lib/share-message";
+import {
+  buildClassShareMessage,
+  buildWhatsAppShareMessage,
+} from "@/lib/share-message";
 import type { OtsSummary } from "@/lib/types";
 
 const ots: OtsSummary = {
@@ -64,5 +67,22 @@ describe("pesan bagikan WhatsApp", () => {
 
     expect(message).toContain("📢 *INFO TERKINI MAQOM 2026*");
     expect(message).toContain(formatRupiah(4_035_508));
+  });
+
+  it("menyiapkan pesan share per kelas", () => {
+    const message = buildClassShareMessage({
+      className: "Kuttab Awal 1 A",
+      total: 1_500_000,
+      count: 12,
+      eligibleFathers: 20,
+      participatingFathers: 12,
+      participationPercent: 60,
+      url: "https://maqom2026.vercel.app/verifikasi?kelas=kelas-1a",
+    });
+
+    expect(message).toContain("KELAS KUTTAB AWAL 1 A");
+    expect(message).toContain("60%");
+    expect(message).toContain("12/20");
+    expect(message).toContain("https://maqom2026.vercel.app/verifikasi?kelas=kelas-1a");
   });
 });

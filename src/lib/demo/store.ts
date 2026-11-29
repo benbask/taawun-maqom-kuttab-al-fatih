@@ -836,6 +836,9 @@ export const demoStore: Store = {
           total: perClassMap.get(cls.id)?.total ?? 0,
           count: perClassMap.get(cls.id)?.count ?? 0,
           zeroCount: perClassMap.get(cls.id)?.zeroCount ?? 0,
+          eligibleFathers: 0,
+          participatingFathers: 0,
+          participationPercent: 0,
         }));
 
       return {

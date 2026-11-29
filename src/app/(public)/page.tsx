@@ -29,6 +29,7 @@ import { Card } from "@/components/ui/card";
 import { ProgressBar } from "@/components/site/progress-bar";
 import { TopContributorsCard } from "@/components/site/top-contributors";
 import { ShareProgressButton } from "@/components/public/share-progress-button";
+import { ShareClassButton } from "@/components/public/share-class-button";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { isDemoMode } from "@/lib/env";
 import { safePublicStats, safeSettings } from "@/lib/safe";
@@ -115,6 +116,9 @@ export default async function HomePage() {
       total: row?.total ?? 0,
       count: row?.count ?? 0,
       zeroCount: row?.zeroCount ?? 0,
+      eligibleFathers: row?.eligibleFathers ?? 0,
+      participatingFathers: row?.participatingFathers ?? 0,
+      participationPercent: row?.participationPercent ?? 0,
     };
   });
 
@@ -466,11 +470,12 @@ export default async function HomePage() {
             <TopContributorsCard contributors={stats.topContributors} />
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-[700px] text-sm">
                 <thead>
                   <tr className="border-b border-stone-200 bg-stone-50/80 text-left text-xs uppercase tracking-wide text-stone-500">
                     <th className="px-5 py-3 font-semibold">Kelas</th>
                     <th className="px-5 py-3 text-center font-semibold">Kontribusi</th>
+                    <th className="px-5 py-3 text-center font-semibold">Partisipasi ayah</th>
                     <th className="px-5 py-3 text-right font-semibold">Total Ta&apos;awun</th>
                   </tr>
                 </thead>
@@ -478,12 +483,24 @@ export default async function HomePage() {
                   {classRows.map((row) => (
                     <tr key={row.id} className="bg-white/70">
                       <td className="px-5 py-3.5 font-semibold text-stone-800">
-                        <Link
-                          href={`/verifikasi?kelas=${row.id}`}
-                          className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline"
-                        >
-                          {row.name} <ArrowUpRight className="h-3 w-3" />
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href={`/verifikasi?kelas=${row.id}`}
+                            className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline"
+                          >
+                            {row.name} <ArrowUpRight className="h-3 w-3" />
+                          </Link>
+                          <ShareClassButton
+                            classId={row.id}
+                            className={row.name}
+                            total={row.total}
+                            count={row.count}
+                            eligibleFathers={row.eligibleFathers}
+                            participatingFathers={row.participatingFathers}
+                            participationPercent={row.participationPercent}
+                            compact
+                          />
+                        </div>
                         {row.zeroCount > 0 && (
                           <span className="mt-1 block text-[10px] font-normal text-stone-400">
                             +{row.zeroCount} kontribusi tanpa nominal (kelas kakak)
@@ -491,6 +508,14 @@ export default async function HomePage() {
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-center text-stone-500">{row.count}</td>
+                      <td className="px-5 py-3.5 text-center">
+                        <span className="font-bold text-emerald-900">
+                          {row.participationPercent}%
+                        </span>
+                        <span className="mt-0.5 block text-[10px] text-stone-400">
+                          {row.participatingFathers}/{row.eligibleFathers} ayah
+                        </span>
+                      </td>
                       <td className="px-5 py-3.5 text-right font-bold text-emerald-900">
                         {formatRupiah(row.total)}
                       </td>
@@ -503,6 +528,7 @@ export default async function HomePage() {
                     <td className="px-5 py-3.5 text-center text-amber-800/70">
                       {stats.umumCount}
                     </td>
+                    <td className="px-5 py-3.5 text-center text-amber-800/70">—</td>
                     <td className="px-5 py-3.5 text-right font-bold text-amber-900">
                       {formatRupiah(stats.umumTotal)}
                     </td>
@@ -510,7 +536,7 @@ export default async function HomePage() {
                 </tbody>
                 <tfoot>
                   <tr className="border-t border-stone-200 bg-stone-50/70">
-                    <td className="px-5 py-3 font-semibold text-stone-500" colSpan={2}>
+                    <td className="px-5 py-3 font-semibold text-stone-500" colSpan={3}>
                       Kode unik audit
                     </td>
                     <td className="px-5 py-3 text-right font-bold text-amber-700">

@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { ClassSelect } from "@/components/public/class-select";
+import { ShareClassButton } from "@/components/public/share-class-button";
 import { ScrollToVerification } from "@/components/public/scroll-to-verification";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -221,24 +222,44 @@ export default async function VerificationPage({
           <>
             <div className="no-print divide-y divide-stone-100 sm:hidden">
               {stats.perClass.map((row) => (
-                <div key={row.classId} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <Link
-                    href={`/verifikasi?kelas=${row.classId}`}
-                    className="min-w-0 font-semibold text-stone-800 hover:text-emerald-700 hover:underline"
-                  >
-                    {row.className} <ArrowUpRight className="h-3 w-3" />
-                    <span className="mt-0.5 block text-[11px] font-normal text-stone-400">
-                      {row.count} kontribusi
-                    </span>
-                    {row.zeroCount > 0 && (
-                      <span className="mt-0.5 block text-[10px] font-normal text-amber-700">
-                        +{row.zeroCount} tanpa nominal (kelas kakak)
+                <div key={row.classId} className="px-5 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/verifikasi?kelas=${row.classId}`}
+                        className="min-w-0 font-semibold text-stone-800 hover:text-emerald-700 hover:underline"
+                      >
+                        {row.className} <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                      <span className="mt-0.5 block text-[11px] font-normal text-stone-400">
+                        {row.count} kontribusi
                       </span>
-                    )}
-                  </Link>
-                  <span className="shrink-0 font-bold text-emerald-900">
-                    {formatRupiah(row.total)}
-                  </span>
+                      <span className="mt-0.5 block text-[11px] font-bold text-emerald-700">
+                        {row.participationPercent}% · {row.participatingFathers}/
+                        {row.eligibleFathers} ayah
+                      </span>
+                      {row.zeroCount > 0 && (
+                        <span className="mt-0.5 block text-[10px] font-normal text-amber-700">
+                          +{row.zeroCount} tanpa nominal (kelas kakak)
+                        </span>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="block font-bold text-emerald-900">
+                        {formatRupiah(row.total)}
+                      </span>
+                      <ShareClassButton
+                        classId={row.classId}
+                        className={row.className}
+                        total={row.total}
+                        count={row.count}
+                        eligibleFathers={row.eligibleFathers}
+                        participatingFathers={row.participatingFathers}
+                        participationPercent={row.participationPercent}
+                        compact
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
               <div className="flex items-center justify-between gap-3 bg-amber-50/50 px-5 py-3">
@@ -266,11 +287,12 @@ export default async function VerificationPage({
             </div>
 
             <div className="hidden overflow-x-auto print:block sm:block">
-              <table aria-label="Rekap per kelas" className="w-full min-w-[520px] text-sm tabular-nums">
+              <table aria-label="Rekap per kelas" className="w-full min-w-[660px] text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-stone-200 bg-white text-left text-[11px] uppercase tracking-wide text-stone-500">
                   <th scope="col" className="px-5 py-3 font-semibold">Kelas</th>
                   <th scope="col" className="px-5 py-3 text-center font-semibold">Kontribusi</th>
+                  <th scope="col" className="px-5 py-3 text-center font-semibold">Partisipasi ayah</th>
                   <th scope="col" className="px-5 py-3 text-right font-semibold">Total Ta&apos;awun</th>
                 </tr>
               </thead>
@@ -278,12 +300,24 @@ export default async function VerificationPage({
                 {stats.perClass.map((row) => (
                   <tr key={row.classId} className="bg-white/70 hover:bg-stone-50/60">
                     <td className="px-5 py-3.5 font-semibold text-stone-800">
-                      <Link
-                        href={`/verifikasi?kelas=${row.classId}`}
-                        className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline"
-                      >
-                        {row.className} <ArrowUpRight className="h-3 w-3" />
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/verifikasi?kelas=${row.classId}`}
+                          className="inline-flex items-center gap-1 hover:text-emerald-700 hover:underline"
+                        >
+                          {row.className} <ArrowUpRight className="h-3 w-3" />
+                        </Link>
+                        <ShareClassButton
+                          classId={row.classId}
+                          className={row.className}
+                          total={row.total}
+                          count={row.count}
+                          eligibleFathers={row.eligibleFathers}
+                          participatingFathers={row.participatingFathers}
+                          participationPercent={row.participationPercent}
+                          compact
+                        />
+                      </div>
                       {row.zeroCount > 0 && (
                         <span className="mt-1 block text-[10px] font-normal text-amber-700">
                           +{row.zeroCount} tanpa nominal (kelas kakak)
@@ -291,6 +325,14 @@ export default async function VerificationPage({
                       )}
                     </td>
                     <td className="px-5 py-3.5 text-center text-stone-500">{row.count}</td>
+                    <td className="px-5 py-3.5 text-center">
+                      <span className="font-bold text-emerald-900">
+                        {row.participationPercent}%
+                      </span>
+                      <span className="mt-0.5 block text-[10px] text-stone-400">
+                        {row.participatingFathers}/{row.eligibleFathers} ayah
+                      </span>
+                    </td>
                     <td className="px-5 py-3.5 text-right font-bold text-emerald-900">
                       {formatRupiah(row.total)}
                     </td>
@@ -303,6 +345,7 @@ export default async function VerificationPage({
                   <td className="px-5 py-3.5 text-center text-amber-800/70">
                     {stats.umumCount}
                   </td>
+                  <td className="px-5 py-3.5 text-center text-amber-800/70">—</td>
                   <td className="px-5 py-3.5 text-right font-bold text-amber-900">
                     {formatRupiah(stats.umumTotal)}
                   </td>
@@ -314,6 +357,7 @@ export default async function VerificationPage({
                   <td className="px-5 py-3.5 text-center font-bold text-emerald-900">
                     {stats.donorCount}
                   </td>
+                  <td className="px-5 py-3.5 text-center text-stone-400">—</td>
                   <td className="px-5 py-3.5 text-right font-extrabold text-emerald-950">
                     {formatRupiah(stats.total)}
                   </td>

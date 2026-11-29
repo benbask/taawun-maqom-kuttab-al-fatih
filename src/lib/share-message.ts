@@ -60,3 +60,34 @@ export function buildWhatsAppShareMessage({
 
   return source.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
+
+/** Pesan khusus untuk mengajak ayah di satu kelas. */
+export function buildClassShareMessage({
+  className,
+  total,
+  count,
+  eligibleFathers,
+  participatingFathers,
+  participationPercent,
+  url,
+}: {
+  className: string;
+  total: number;
+  count: number;
+  eligibleFathers: number;
+  participatingFathers: number;
+  participationPercent: number;
+  url: string;
+}) {
+  return (
+    `📢 *KEIKUTSERTAAAN KELAS ${className.toUpperCase()}*\n` +
+    `_Kuttab Al Fatih Lampung PA_\n\n` +
+    `Alhamdulillah, Ta'awun kelas ini sudah mencapai *${formatRupiah(total)}* ` +
+    `dari *${count} kontribusi*.\n` +
+    `👥 Partisipasi ayah: *${participatingFathers}/${eligibleFathers}* ` +
+    `*(${participationPercent}%)*\n\n` +
+    `👉 *Lihat rekap kelas:*\n${url}\n` +
+    `🔑 Masukkan kode keamanan: *Bismillah*\n\n` +
+    `Yuk, gerakkan kelas kita agar semua ayah ikut berta'awun. 😊`
+  );
+}
