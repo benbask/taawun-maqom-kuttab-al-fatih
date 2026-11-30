@@ -1,4 +1,4 @@
-import { formatRupiah } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { OtsSummary } from "@/lib/types";
 
 export const DEFAULT_WHATSAPP_TEMPLATE = `📢 *INFO TERKINI MAQOM 2026*
@@ -70,6 +70,7 @@ export function buildClassShareMessage({
   participatingFathers,
   participationPercent,
   fathers,
+  attendance,
   url,
 }: {
   className: string;
@@ -85,11 +86,27 @@ export function buildClassShareMessage({
     notRegistered: number;
     hadirPercent: number;
   };
+  attendance?: {
+    children: Array<{ name: string; status: "hadir" | "tidak" | "belum" }>;
+    updatedAt: string;
+  };
   url: string;
 }) {
   const attendanceLine = fathers
     ? `🏃 Akan hadir: *${fathers.hadirPercent}%* (${fathers.hadir}/${fathers.total} ayah) · ` +
       `sudah mendaftar *${fathers.registered}*, belum *${fathers.notRegistered}*\n`
+    : "";
+  const attendanceList = attendance?.children.length
+    ? `\n📋 *Daftar kehadiran (dari data website)*\n` +
+      attendance.children
+        .map(
+          (child, index) =>
+            `${index + 1} - ${child.name} ${
+              child.status === "hadir" ? "✅" : child.status === "tidak" ? "✖️" : "❓"
+            }`,
+        )
+        .join("\n") +
+      `\n\n_data diperbarui ${formatDateTime(attendance.updatedAt)}_`
     : "";
   return (
     `📢 *KEIKUTSERTAAAN KELAS ${className.toUpperCase()}*\n` +
@@ -99,7 +116,8 @@ export function buildClassShareMessage({
     `👥 Partisipasi ayah: *${participatingFathers}/${eligibleFathers}* ` +
     `*(${participationPercent}%)*\n` +
     attendanceLine +
-    `\n` +
+    attendanceList +
+    `\n\n` +
     `👉 *Lihat rekap kelas:*\n${url}\n` +
     `🔑 Masukkan kode keamanan: *Bismillah*\n\n` +
     `Yuk, gerakkan kelas kita agar semua ayah ikut berta'awun. 😊`

@@ -14,6 +14,7 @@ import type {
   AuditLog,
   ClassRecord,
   ClassDetailData,
+  ShareAttendanceData,
   CreateInvoiceInput,
   Family,
   FormField,
@@ -1213,6 +1214,75 @@ export const supabaseStore: Store = {
       .sort((a, b) => a.fatherName.localeCompare(b.fatherName));
 
     return { classId: selectedClassId, className: selectedClassName, rows };
+  },
+
+  async getShareAttendance(): Promise<ShareAttendanceData> {
+    const [classes, directory, families] = await Promise.all([
+      must(
+        await db()
+          .from("classes")
+          .select("*")
+          .eq("is_active", true)
+          .order("sort_order"),
+      ),
+      must(await db().from("student_directory").select("*")),
+      must(await db().from("families").select("*")),
+    ]);
+
+    const classByName = new Map(
+      (classes as Array<Record<string, unknown>>)
+        .map((cls) => [String(cls.name ?? "").trim().toLowerCase(), String(cls.id ?? "")] as const)
+        .filter(([name]) => Boolean(name)),
+    );
+    const familyByFather = new Map<string, Record<string, unknown>>();
+    for (const family of families as Array<Record<string, unknown>>) {
+      const key = normalizeFather(String(family.parent_name ?? ""));
+      if (key && !familyByFather.has(key)) familyByFather.set(key, family);
+    }
+
+    const byClass = new Map<string, ShareAttendanceData["classes"][number]["children"]>();
+    let latest = "";
+    const mark = (value: unknown) => {
+      if (typeof value !== "string" || !value) return;
+      if (!latest || value > latest) latest = value;
+    };
+
+    for (const entry of directory as Array<Record<string, unknown>>) {
+      mark(entry.created_at);
+      const classId = classByName.get(
+        String(entry.class_name ?? "").trim().toLowerCase(),
+      );
+      if (!classId) continue;
+      const family = familyByFather.get(normalizeFather(String(entry.father_name ?? "")));
+      if (family) mark(family.updated_at);
+      const status = family
+        ? attendanceStatus(family.account_type as Family["account_type"])
+        : ("belum" as const);
+      const list = byClass.get(classId) ?? [];
+      const name = String(entry.name ?? "").trim();
+      if (name) {
+        list.push({ name, status });
+        byClass.set(classId, list);
+      }
+    }
+
+    const updatedAt = latest || new Date().toISOString();
+    return {
+      classes: (classes as Array<Record<string, unknown>>)
+        .map((cls) => {
+          const id = String(cls.id ?? "");
+          return {
+            classId: id,
+            className: String(cls.name ?? ""),
+            children: [...(byClass.get(id) ?? [])].sort((a, b) =>
+              a.name.localeCompare(b.name),
+            ),
+            updatedAt,
+          };
+        })
+        .filter((item) => item.children.length > 0),
+      updatedAt,
+    };
   },
 
   async listAuditLogs(limit = 100) {

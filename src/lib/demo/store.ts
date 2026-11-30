@@ -998,6 +998,10 @@ export const demoStore: Store = {
     });
   },
 
+  async getShareAttendance() {
+    return { classes: [], updatedAt: new Date().toISOString() };
+  },
+
   async listAuditLogs(limit = 100) {
     return withDb((db) =>
       [...db.audit_logs]

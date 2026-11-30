@@ -85,4 +85,30 @@ describe("pesan bagikan WhatsApp", () => {
     expect(message).toContain("12/20");
     expect(message).toContain("https://maqom2026.vercel.app/verifikasi?kelas=kelas-1a");
   });
+
+  it("menyertakan daftar kehadiran dan waktu pembaruan", () => {
+    const message = buildClassShareMessage({
+      className: "Kuttab Awal 1 A",
+      total: 1_500_000,
+      count: 12,
+      eligibleFathers: 20,
+      participatingFathers: 12,
+      participationPercent: 60,
+      attendance: {
+        children: [
+          { name: "Alya Fuadah", status: "hadir" },
+          { name: "Budi Santoso", status: "tidak" },
+          { name: "Sari", status: "belum" },
+        ],
+        updatedAt: "2026-11-30T02:15:00.000Z",
+      },
+      url: "https://maqom2026.vercel.app/verifikasi?kelas=kelas-1a",
+    });
+
+    expect(message).toContain("Daftar kehadiran (dari data website)");
+    expect(message).toContain("1 - Alya Fuadah ✅");
+    expect(message).toContain("2 - Budi Santoso ✖️");
+    expect(message).toContain("3 - Sari ❓");
+    expect(message).toMatch(/_data diperbarui .+_/);
+  });
 });

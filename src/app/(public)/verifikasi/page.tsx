@@ -30,7 +30,7 @@ import {
   maskPhone,
   waLink,
 } from "@/lib/format";
-import { safePublicStats, safeSettings } from "@/lib/safe";
+import { safePublicStats, safeSettings, safeShareAttendance } from "@/lib/safe";
 import { shareCardVersion } from "@/lib/share-card";
 import { getStore } from "@/lib/store";
 
@@ -129,6 +129,7 @@ export default async function VerificationPage({
 
   const stats = await safePublicStats(settings.target_amount);
   const percent = stats.target > 0 ? Math.round((stats.total / stats.target) * 100) : 0;
+  const shareAttendance = await safeShareAttendance();
   const verifiedCount = data.rows.filter((row) => row.status === "verified").length;
   const selectedStats = stats.perClass.find((row) => row.classId === data.selectedClassId);
   const waitingCount = data.rows.length - verifiedCount;
@@ -303,6 +304,7 @@ export default async function VerificationPage({
                         participatingFathers={row.participatingFathers}
                         participationPercent={row.participationPercent}
                         fathers={row.fathers}
+                          attendance={shareAttendance.classes.find((item) => item.classId === row.classId)}
                         compact
                       />
                       <div className="mt-1 flex justify-end">
@@ -366,6 +368,7 @@ export default async function VerificationPage({
                           participatingFathers={row.participatingFathers}
                           participationPercent={row.participationPercent}
                           fathers={row.fathers}
+                          attendance={shareAttendance.classes.find((item) => item.classId === row.classId)}
                           compact
                         />
                         <ViewDetailButton classId={row.classId} />
@@ -456,6 +459,9 @@ export default async function VerificationPage({
                   participatingFathers={selectedStats.participatingFathers}
                   participationPercent={selectedStats.participationPercent}
                   fathers={selectedStats.fathers}
+                  attendance={shareAttendance.classes.find(
+                    (item) => item.classId === data.selectedClassId,
+                  )}
                   compact
                 />
                 <ViewDetailButton classId={data.selectedClassId} />

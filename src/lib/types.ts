@@ -286,6 +286,23 @@ export interface PublicStats {
   topContributors: Array<{ id: string; name: string; amount: number }>;
 }
 
+export interface ShareAttendanceItem {
+  name: string;
+  status: "hadir" | "tidak" | "belum";
+}
+
+export interface ShareAttendanceClass {
+  classId: string;
+  className: string;
+  children: ShareAttendanceItem[];
+  updatedAt: string;
+}
+
+export interface ShareAttendanceData {
+  classes: ShareAttendanceClass[];
+  updatedAt: string;
+}
+
 export interface ClassDetailRow {
   fatherName: string;
   children: string[];
@@ -453,6 +470,7 @@ export interface Store {
   getPublicStats(options?: { includeDemo?: boolean }): Promise<PublicStats>;
   getVerificationData(classId?: string | null): Promise<VerificationData>;
   getClassDetail(classId?: string | null): Promise<ClassDetailData>;
+  getShareAttendance(): Promise<ShareAttendanceData>;
 
   listAuditLogs(limit?: number): Promise<AuditLog[]>;
   addAuditLog(input: {

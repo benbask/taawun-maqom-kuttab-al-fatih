@@ -1,7 +1,7 @@
 import "server-only";
 import { defaultSettings } from "@/lib/demo/defaults";
 import { getStore } from "@/lib/store";
-import type { PublicStats, Settings } from "@/lib/types";
+import type { PublicStats, Settings, ShareAttendanceData } from "@/lib/types";
 
 export async function safeSettings(): Promise<Settings> {
   try {
@@ -33,6 +33,15 @@ export function emptyStats(target = 0): PublicStats {
     lastUpdated: null,
     topContributors: [],
   };
+}
+
+export async function safeShareAttendance(): Promise<ShareAttendanceData> {
+  try {
+    return await getStore().getShareAttendance();
+  } catch (error) {
+    console.error("[share] gagal memuat daftar hadir:", error);
+    return { classes: [], updatedAt: new Date().toISOString() };
+  }
 }
 
 export async function safePublicStats(target = 0): Promise<PublicStats> {

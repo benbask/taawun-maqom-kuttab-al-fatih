@@ -14,6 +14,7 @@ export function ShareClassButton({
   participatingFathers,
   participationPercent,
   fathers,
+  attendance,
   compact = false,
 }: {
   classId: string;
@@ -30,6 +31,10 @@ export function ShareClassButton({
     notRegistered: number;
     hadirPercent: number;
   };
+  attendance?: {
+    children: Array<{ name: string; status: "hadir" | "tidak" | "belum" }>;
+    updatedAt: string;
+  };
   compact?: boolean;
 }) {
   function share() {
@@ -42,6 +47,7 @@ export function ShareClassButton({
       participatingFathers,
       participationPercent,
       fathers,
+      attendance,
       url,
     });
     const popup = window.open(

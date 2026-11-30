@@ -33,7 +33,7 @@ import { ShareClassButton } from "@/components/public/share-class-button";
 import { ViewDetailButton } from "@/components/public/view-detail-button";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { isDemoMode } from "@/lib/env";
-import { safePublicStats, safeSettings } from "@/lib/safe";
+import { safePublicStats, safeSettings, safeShareAttendance } from "@/lib/safe";
 import { shareCardVersion } from "@/lib/share-card";
 import { getUserSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -99,6 +99,7 @@ const steps = [
 export default async function HomePage() {
   const settings = await safeSettings();
   const stats = await safePublicStats(settings.target_amount);
+  const shareAttendance = await safeShareAttendance();
   const session = await getUserSession();
   const classes = await getStore()
     .listClasses(true)
@@ -509,6 +510,9 @@ export default async function HomePage() {
                             participatingFathers={row.participatingFathers}
                             participationPercent={row.participationPercent}
                             fathers={row.fathers}
+                            attendance={shareAttendance.classes.find(
+                              (item) => item.classId === row.id,
+                            )}
                             compact
                           />
                           <ViewDetailButton classId={row.id} />
