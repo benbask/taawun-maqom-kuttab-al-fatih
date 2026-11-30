@@ -1,28 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, MessageCircle, UserCheck, UserX, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Download, UserCheck, UserX, Users } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/page-header";
-import {
-  attendanceLabels,
-  buildAttendance,
-  type AttendanceStatus,
-} from "@/lib/attendance";
-import { formatPhoneIntl, waLink } from "@/lib/format";
+import { AttendanceTable } from "@/components/admin/attendance-table";
+import { buildAttendance } from "@/lib/attendance";
 import { getStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Daftar Hadir Ayah",
   robots: { index: false, follow: false },
-};
-
-const tone: Record<AttendanceStatus, "green" | "amber" | "stone"> = {
-  hadir: "green",
-  tidak: "amber",
-  belum: "stone",
 };
 
 export default async function AdminAttendancePage() {
@@ -67,67 +56,7 @@ export default async function AdminAttendancePage() {
       </div>
 
       <Card className="mt-5 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead>
-              <tr className="border-b border-stone-200 bg-stone-50/70 text-left text-[11px] uppercase tracking-wide text-stone-500">
-                <th className="px-4 py-3 font-semibold">Nama ayah</th>
-                <th className="px-4 py-3 font-semibold">Anak</th>
-                <th className="px-4 py-3 font-semibold">Kelas</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">WhatsApp</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {rows.map((row) => (
-                <tr key={row.fatherName} className="bg-white hover:bg-stone-50/60">
-                  <td className="px-4 py-3 text-xs font-bold text-stone-800">
-                    {row.familyId ? (
-                      <Link
-                        href={`/admin/ots/${row.familyId}`}
-                        className="hover:text-emerald-700 hover:underline"
-                      >
-                        {row.fatherName}
-                      </Link>
-                    ) : (
-                      row.fatherName
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-stone-600">
-                    {row.children.join(", ")}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-stone-500">
-                    {row.classes.join(", ")}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge tone={tone[row.status]}>{attendanceLabels[row.status]}</Badge>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-stone-500">
-                    {row.phone ? (
-                      <a
-                        href={waLink(row.phone, `Assalamu'alaikum ${row.fatherName}, ...`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-sans font-bold text-emerald-700 hover:underline"
-                      >
-                        <MessageCircle className="h-3 w-3" /> {formatPhoneIntl(row.phone)}
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {!rows.length && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-stone-500">
-                    Data santri belum tersedia.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <AttendanceTable rows={rows} />
       </Card>
 
       <p className="mt-4 text-[11px] leading-relaxed text-stone-500">
