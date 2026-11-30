@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { apiError, apiOk, readJson, requireUserApi, sameOrigin } from "@/lib/api";
+import { normalizeFather } from "@/lib/attendance";
 import { getClientIp } from "@/lib/rate-limit";
 import { setUserSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -47,7 +48,8 @@ export async function POST(request: NextRequest) {
     }
 
     const father = selected[0].father_name;
-    if (selected.some((entry) => entry.father_name !== father)) {
+    const fatherKey = normalizeFather(father);
+    if (selected.some((entry) => normalizeFather(entry.father_name) !== fatherKey)) {
       return apiError("Santri yang dipilih harus memiliki ayah yang sama.");
     }
 
