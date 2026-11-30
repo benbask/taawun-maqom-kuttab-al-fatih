@@ -2,9 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BadgeCheck,
+  Download,
   ExternalLink,
   Eye,
   Loader2,
@@ -28,6 +32,60 @@ import {
 import type { InvoiceWithDetails } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+type SortKey = "created" | "invoice" | "family" | "status" | "proof" | "total";
+
+const statusOrder: Record<string, number> = {
+  pending: 0,
+  waiting_verification: 1,
+  verified: 2,
+  rejected: 3,
+  expired: 4,
+  cancelled: 5,
+};
+
+function SortHeader({
+  column,
+  active,
+  ascending,
+  onSort,
+  children,
+  align = "left",
+}: {
+  column: SortKey;
+  active: SortKey;
+  ascending: boolean;
+  onSort: (column: SortKey) => void;
+  children: React.ReactNode;
+  align?: "left" | "right";
+}) {
+  const isActive = column === active;
+  return (
+    <th
+      className={cn("px-4 py-3 font-semibold", align === "right" && "text-right")}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(column)}
+        className={cn(
+          "inline-flex items-center gap-1 hover:text-emerald-700",
+          align === "right" && "justify-end",
+        )}
+      >
+        {children}
+        {isActive ? (
+          ascending ? (
+            <ArrowUp className="h-3 w-3 text-emerald-700" />
+          ) : (
+            <ArrowDown className="h-3 w-3 text-emerald-700" />
+          )
+        ) : (
+          <ArrowUpDown className="h-3 w-3 text-stone-300" />
+        )}
+      </button>
+    </th>
+  );
+}
+
 export function VerificationTable({
   invoices,
 }: {
@@ -42,6 +100,100 @@ export function VerificationTable({
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("created");
+  const [ascending, setAscending] = useState(false);
+
+  const sortedInvoices = useMemo(() => {
+    const factor = ascending ? 1 : -1;
+    return [...invoices].sort((a, b) => {
+      switch (sortKey) {
+        case "invoice":
+          return a.invoice_no.localeCompare(b.invoice_no) * factor;
+        case "family":
+          return a.family.parent_name.localeCompare(b.family.parent_name) * factor;
+        case "status":
+          return (
+            (statusOrder[a.status] - statusOrder[b.status]) * factor
+          );
+        case "proof":
+          return (
+            (a.proof_uploaded_at ?? "").localeCompare(b.proof_uploaded_at ?? "") *
+            factor
+          );
+        case "total":
+          return (a.total_amount - b.total_amount) * factor;
+        default:
+          return a.created_at.localeCompare(b.created_at) * factor;
+      }
+    });
+  }, [invoices, sortKey, ascending]);
+
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setAscending((value) => !value);
+      return;
+    }
+    setSortKey(key);
+    setAscending(true);
+  }
+
+  function exportCsv() {
+    const header = [
+      "No Invoice",
+      "Tanggal dibuat",
+      "Ayah",
+      "WhatsApp",
+      "Santri",
+      "Status",
+      "Hasil OCR",
+      "Bukti transfer",
+      "Waktu bukti",
+      "Kode unik",
+      "Nominal pokok",
+      "Total transfer",
+    ];
+    const rows = sortedInvoices.map((invoice) => [
+      invoice.invoice_no,
+      formatDateTime(invoice.created_at),
+      invoice.family.parent_name,
+      formatPhoneIntl(invoice.family.phone),
+      invoice.items
+        .map((item) => item.student?.name ?? item.description ?? "-")
+        .join("; "),
+      invoiceStatusLabel(invoice.status),
+      invoice.auto_verify_status === "matched"
+        ? "OCR cocok"
+        : invoice.auto_verify_status === "needs_review"
+          ? "Perlu cek nominal"
+          : invoice.auto_verify_status === "skipped"
+            ? "OCR dilewati"
+            : "",
+      invoice.proof_url ? "Ada" : "Belum ada",
+      formatDateTime(invoice.proof_uploaded_at),
+      String(invoice.unique_code),
+      String(invoice.base_amount),
+      String(invoice.total_amount),
+    ]);
+    const csv = [header, ...rows]
+      .map((row) =>
+        row
+          .map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`)
+          .join(","),
+      )
+      .join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `verifikasi-taawun-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(`${rows.length} baris diekspor ke CSV.`);
+  }
 
   function remind(invoice: InvoiceWithDetails) {
     const invoiceUrl = `${window.location.origin}/invoice/${invoice.id}`;
@@ -194,20 +346,32 @@ export function VerificationTable({
 
   return (
     <>
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/70 px-4 py-3">
+        <p className="text-[11px] font-semibold text-stone-500">
+          {sortedInvoices.length} invoice ditampilkan · klik judul kolom untuk mengurutkan
+        </p>
+        <button
+          type="button"
+          onClick={exportCsv}
+          className={buttonClasses("outline", "sm")}
+        >
+          <Download className="h-3.5 w-3.5" /> Ekspor CSV
+        </button>
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] text-sm">
           <thead>
             <tr className="border-b border-stone-200 bg-stone-50/70 text-left text-[11px] uppercase tracking-wide text-stone-500">
-              <th className="px-4 py-3 font-semibold">Invoice</th>
-              <th className="px-4 py-3 font-semibold">Wali &amp; santri</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">Bukti</th>
-              <th className="px-4 py-3 text-right font-semibold">Total</th>
+              <SortHeader column="invoice" active={sortKey} ascending={ascending} onSort={toggleSort}>Invoice</SortHeader>
+              <SortHeader column="family" active={sortKey} ascending={ascending} onSort={toggleSort}>Wali &amp; santri</SortHeader>
+              <SortHeader column="status" active={sortKey} ascending={ascending} onSort={toggleSort}>Status</SortHeader>
+              <SortHeader column="proof" active={sortKey} ascending={ascending} onSort={toggleSort}>Bukti</SortHeader>
+              <SortHeader column="total" active={sortKey} ascending={ascending} onSort={toggleSort} align="right">Total</SortHeader>
               <th className="px-4 py-3 text-right font-semibold">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
-            {invoices.map((invoice) => {
+            {sortedInvoices.map((invoice) => {
               const waiting = invoice.status === "waiting_verification";
               const proofUrl = `/api/invoice/${invoice.id}/proof/file`;
               const isPdf =
