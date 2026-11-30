@@ -4,13 +4,12 @@ import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
-  Clock,
   EyeOff,
   LockKeyhole,
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ClassDetailTable } from "@/components/public/class-detail-table";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/page-header";
@@ -26,44 +25,6 @@ export const metadata: Metadata = {
 
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function ContributionBadge({ contributed }: { contributed: boolean }) {
-  return contributed ? (
-    <Badge tone="green" className="text-[10px]">
-      <BadgeCheck className="h-3 w-3" /> Sudah
-    </Badge>
-  ) : (
-    <Badge tone="amber" className="text-[10px]">
-      <Clock className="h-3 w-3" /> Belum
-    </Badge>
-  );
-}
-
-function AttendanceBadge({
-  attendance,
-}: {
-  attendance: "hadir" | "tidak" | "belum";
-}) {
-  if (attendance === "hadir") {
-    return (
-      <Badge tone="green" className="text-[10px]">
-        Ikut Maqom
-      </Badge>
-    );
-  }
-  if (attendance === "tidak") {
-    return (
-      <Badge tone="red" className="text-[10px]">
-        Tidak ikut
-      </Badge>
-    );
-  }
-  return (
-    <Badge tone="amber" className="text-[10px]">
-      Belum isi
-    </Badge>
-  );
 }
 
 export default async function ClassDetailPage({
@@ -157,63 +118,7 @@ export default async function ClassDetailPage({
       </div>
 
       <Card className="mt-5 overflow-hidden">
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="border-b border-stone-200 bg-stone-50/80 text-left text-[11px] uppercase tracking-wide text-stone-500">
-                <th className="px-5 py-3 font-semibold">Ayah</th>
-                <th className="px-5 py-3 font-semibold">Anak</th>
-                <th className="px-5 py-3 text-center font-semibold">Kontribusi</th>
-                <th className="px-5 py-3 text-center font-semibold">Kehadiran</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {data.rows.map((row, index) => (
-                <tr key={`${row.fatherName}-${index}`} className="bg-white/70">
-                  <td className="px-5 py-3 font-semibold text-stone-800">
-                    {row.fatherName}
-                  </td>
-                  <td className="px-5 py-3 text-stone-600">
-                    {row.children.join(", ") || "-"}
-                  </td>
-                  <td className="px-5 py-3 text-center">
-                    <ContributionBadge contributed={row.contributed} />
-                  </td>
-                  <td className="px-5 py-3 text-center">
-                    <AttendanceBadge attendance={row.attendance} />
-                  </td>
-                </tr>
-              ))}
-              {data.rows.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-stone-400">
-                    Belum ada data ayah untuk kelas ini.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="divide-y divide-stone-100 sm:hidden">
-          {data.rows.map((row, index) => (
-            <div key={`${row.fatherName}-${index}`} className="p-4">
-              <p className="font-semibold text-stone-800">{row.fatherName}</p>
-              <p className="mt-0.5 text-xs text-stone-500">
-                {row.children.join(", ") || "-"}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <ContributionBadge contributed={row.contributed} />
-                <AttendanceBadge attendance={row.attendance} />
-              </div>
-            </div>
-          ))}
-          {data.rows.length === 0 && (
-            <p className="p-6 text-center text-sm text-stone-400">
-              Belum ada data ayah untuk kelas ini.
-            </p>
-          )}
-        </div>
+        <ClassDetailTable rows={data.rows} />
       </Card>
 
       <p className="mt-4 text-[11px] leading-relaxed text-stone-400">
