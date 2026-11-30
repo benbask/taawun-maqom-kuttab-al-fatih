@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ClassSelect } from "@/components/public/class-select";
 import { ShareClassButton } from "@/components/public/share-class-button";
+import { ViewDetailButton } from "@/components/public/view-detail-button";
 import { ScrollToVerification } from "@/components/public/scroll-to-verification";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -129,6 +130,7 @@ export default async function VerificationPage({
   const stats = await safePublicStats(settings.target_amount);
   const percent = stats.target > 0 ? Math.round((stats.total / stats.target) * 100) : 0;
   const verifiedCount = data.rows.filter((row) => row.status === "verified").length;
+  const selectedStats = stats.perClass.find((row) => row.classId === data.selectedClassId);
   const waitingCount = data.rows.length - verifiedCount;
 
   return (
@@ -303,6 +305,9 @@ export default async function VerificationPage({
                         fathers={row.fathers}
                         compact
                       />
+                      <div className="mt-1 flex justify-end">
+                        <ViewDetailButton classId={row.classId} />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -363,6 +368,7 @@ export default async function VerificationPage({
                           fathers={row.fathers}
                           compact
                         />
+                        <ViewDetailButton classId={row.classId} />
                       </div>
                       {row.zeroCount > 0 && (
                         <span className="mt-1 block text-[10px] font-normal text-amber-700">
@@ -439,6 +445,22 @@ export default async function VerificationPage({
             <Badge tone="amber" className="text-[10px]">
               <Clock className="h-3 w-3" /> {waitingCount} menunggu
             </Badge>
+            {data.selectedClassId && selectedStats && (
+              <>
+                <ShareClassButton
+                  classId={data.selectedClassId}
+                  className={selectedStats.className}
+                  total={selectedStats.total}
+                  count={selectedStats.count}
+                  eligibleFathers={selectedStats.eligibleFathers}
+                  participatingFathers={selectedStats.participatingFathers}
+                  participationPercent={selectedStats.participationPercent}
+                  fathers={selectedStats.fathers}
+                  compact
+                />
+                <ViewDetailButton classId={data.selectedClassId} />
+              </>
+            )}
           </div>
         </div>
 

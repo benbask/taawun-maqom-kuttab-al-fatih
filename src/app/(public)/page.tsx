@@ -30,6 +30,7 @@ import { ProgressBar } from "@/components/site/progress-bar";
 import { TopContributorsCard } from "@/components/site/top-contributors";
 import { ShareProgressButton } from "@/components/public/share-progress-button";
 import { ShareClassButton } from "@/components/public/share-class-button";
+import { ViewDetailButton } from "@/components/public/view-detail-button";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { isDemoMode } from "@/lib/env";
 import { safePublicStats, safeSettings } from "@/lib/safe";
@@ -510,6 +511,7 @@ export default async function HomePage() {
                             fathers={row.fathers}
                             compact
                           />
+                          <ViewDetailButton classId={row.id} />
                         </div>
                         {row.zeroCount > 0 && (
                           <span className="mt-1 block text-[10px] font-normal text-stone-400">

@@ -2,7 +2,8 @@ import "server-only";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
-import { buildClassAttendance, buildOtsSummary, normalizeFather } from "@/lib/attendance";
+import { buildClassAttendance, buildOtsSummary, attendanceStatus, normalizeFather } from "@/lib/attendance";
+import { displayName } from "@/lib/name-display";
 import { supabaseServiceKey, supabaseUrl, UPLOAD_MAX_BYTES } from "@/lib/env";
 import { defaultSettings } from "@/lib/demo/defaults";
 import { maskName } from "@/lib/format";
@@ -12,6 +13,7 @@ import type {
   Admin,
   AuditLog,
   ClassRecord,
+  ClassDetailData,
   CreateInvoiceInput,
   Family,
   FormField,
@@ -1145,6 +1147,72 @@ export const supabaseStore: Store = {
       classCount: rows.length,
       fathers,
     };
+  },
+
+  async getClassDetail(classId): Promise<ClassDetailData> {
+    const classes = must(
+      await db().from("classes").select("*").eq("is_active", true).order("sort_order"),
+    ) as ClassRecord[];
+    const selectedClassId =
+      classId && classes.some((cls) => cls.id === classId) ? classId : classes[0]?.id ?? null;
+    const selectedClassName =
+      classes.find((cls) => cls.id === selectedClassId)?.name ?? null;
+
+    if (!selectedClassName) {
+      return { classId: null, className: null, rows: [] };
+    }
+
+    const [directory, families, invoices] = await Promise.all([
+      must(await db().from("student_directory").select("*")),
+      must(await db().from("families").select("*")),
+      must(
+        await db()
+          .from("invoices")
+          .select("family_id")
+          .in("status", ["verified", "waiting_verification"])
+          .not("proof_uploaded_at", "is", null)
+          .eq("is_demo", false),
+      ),
+    ]);
+
+    const wanted = selectedClassName.trim().toLowerCase();
+    const childrenByFather = new Map<string, string[]>();
+    for (const entry of directory as Array<Record<string, unknown>>) {
+      if (String(entry.class_name ?? "").trim().toLowerCase() !== wanted) continue;
+      const key = normalizeFather(String(entry.father_name ?? ""));
+      if (!key) continue;
+      const list = childrenByFather.get(key) ?? [];
+      const name = String(entry.name ?? "").trim();
+      if (name && !list.includes(name)) list.push(name);
+      childrenByFather.set(key, list);
+    }
+
+    const familyByFather = new Map<string, Record<string, unknown>>();
+    for (const family of families as Array<Record<string, unknown>>) {
+      const key = normalizeFather(String(family.parent_name ?? ""));
+      if (key && !familyByFather.has(key)) familyByFather.set(key, family);
+    }
+    const donorIds = new Set(
+      (invoices as Array<Record<string, unknown>>)
+        .map((invoice) => String(invoice.family_id ?? ""))
+        .filter(Boolean),
+    );
+
+    const rows = Array.from(childrenByFather.entries())
+      .map(([key, children]) => {
+        const family = familyByFather.get(key);
+        const familyId = family ? String(family.id ?? "") : "";
+        const role = (family?.account_type ?? null) as Family["account_type"];
+        return {
+          fatherName: displayName(family ? String(family.parent_name ?? key) : key),
+          children: children.map(displayName),
+          contributed: Boolean(familyId) && donorIds.has(familyId),
+          attendance: family ? attendanceStatus(role) : ("belum" as const),
+        };
+      })
+      .sort((a, b) => a.fatherName.localeCompare(b.fatherName));
+
+    return { classId: selectedClassId, className: selectedClassName, rows };
   },
 
   async listAuditLogs(limit = 100) {

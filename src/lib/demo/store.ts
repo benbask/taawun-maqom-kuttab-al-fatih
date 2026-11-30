@@ -13,6 +13,7 @@ import type {
   Admin,
   AuditLog,
   ClassRecord,
+  ClassDetailData,
   CreateInvoiceInput,
   Family,
   FormField,
@@ -976,6 +977,23 @@ export const demoStore: Store = {
           belumMemilih: 0,
           hadirPercent: 0,
         },
+      };
+    });
+  },
+
+  async getClassDetail(classId) {
+    return withDb((db) => {
+      const classes = db.classes
+        .filter((cls) => cls.is_active)
+        .sort((a, b) => a.sort_order - b.sort_order);
+      const selectedClassId =
+        classId && classes.some((cls) => cls.id === classId)
+          ? classId
+          : classes[0]?.id ?? null;
+      return {
+        classId: selectedClassId,
+        className: classes.find((cls) => cls.id === selectedClassId)?.name ?? null,
+        rows: [] as ClassDetailData["rows"],
       };
     });
   },

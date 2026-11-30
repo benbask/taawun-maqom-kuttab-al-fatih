@@ -286,6 +286,19 @@ export interface PublicStats {
   topContributors: Array<{ id: string; name: string; amount: number }>;
 }
 
+export interface ClassDetailRow {
+  fatherName: string;
+  children: string[];
+  contributed: boolean;
+  attendance: "hadir" | "tidak" | "belum";
+}
+
+export interface ClassDetailData {
+  classId: string | null;
+  className: string | null;
+  rows: ClassDetailRow[];
+}
+
 export interface VerificationRow {
   id: string;
   className: string;
@@ -439,6 +452,7 @@ export interface Store {
 
   getPublicStats(options?: { includeDemo?: boolean }): Promise<PublicStats>;
   getVerificationData(classId?: string | null): Promise<VerificationData>;
+  getClassDetail(classId?: string | null): Promise<ClassDetailData>;
 
   listAuditLogs(limit?: number): Promise<AuditLog[]>;
   addAuditLog(input: {
