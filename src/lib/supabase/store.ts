@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
 import { buildClassAttendance, buildOtsSummary, attendanceStatus, normalizeFather } from "@/lib/attendance";
-import { displayName } from "@/lib/name-display";
+import { displayChildName, displayFatherName } from "@/lib/name-display";
 import { supabaseServiceKey, supabaseUrl, UPLOAD_MAX_BYTES } from "@/lib/env";
 import { defaultSettings } from "@/lib/demo/defaults";
 import { maskName } from "@/lib/format";
@@ -1204,8 +1204,8 @@ export const supabaseStore: Store = {
         const familyId = family ? String(family.id ?? "") : "";
         const role = (family?.account_type ?? null) as Family["account_type"];
         return {
-          fatherName: displayName(family ? String(family.parent_name ?? key) : key),
-          children: children.map(displayName),
+          fatherName: displayFatherName(family ? String(family.parent_name ?? key) : key),
+          children: children.map(displayChildName),
           contributed: Boolean(familyId) && donorIds.has(familyId),
           attendance: family ? attendanceStatus(role) : ("belum" as const),
         };
