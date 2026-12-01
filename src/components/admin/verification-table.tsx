@@ -15,7 +15,9 @@ import {
   MessageCircle,
   Receipt,
   ScanLine,
+  Search,
   Upload,
+  X,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -102,10 +104,35 @@ export function VerificationTable({
   const fileRef = useRef<HTMLInputElement>(null);
   const [sortKey, setSortKey] = useState<SortKey>("created");
   const [ascending, setAscending] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const filteredInvoices = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return invoices;
+    return invoices.filter((invoice) => {
+      const haystack = [
+        invoice.invoice_no,
+        invoice.family.parent_name,
+        invoice.family.phone,
+        invoiceStatusLabel(invoice.status),
+        invoice.auto_verify_status ?? "",
+        formatRupiah(invoice.total_amount),
+        String(invoice.total_amount),
+        String(invoice.unique_code),
+        ...invoice.items.flatMap((item) => [
+          item.student?.name ?? "",
+          item.description ?? "",
+        ]),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(term);
+    });
+  }, [invoices, query]);
 
   const sortedInvoices = useMemo(() => {
     const factor = ascending ? 1 : -1;
-    return [...invoices].sort((a, b) => {
+    return [...filteredInvoices].sort((a, b) => {
       switch (sortKey) {
         case "invoice":
           return a.invoice_no.localeCompare(b.invoice_no) * factor;
@@ -126,7 +153,7 @@ export function VerificationTable({
           return a.created_at.localeCompare(b.created_at) * factor;
       }
     });
-  }, [invoices, sortKey, ascending]);
+  }, [filteredInvoices, sortKey, ascending]);
 
   function toggleSort(key: SortKey) {
     if (key === sortKey) {
@@ -346,17 +373,40 @@ export function VerificationTable({
 
   return (
     <>
-      <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50/70 px-4 py-3">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/70 px-4 py-3">
         <p className="text-[11px] font-semibold text-stone-500">
-          {sortedInvoices.length} invoice ditampilkan · klik judul kolom untuk mengurutkan
+          {sortedInvoices.length} dari {invoices.length} invoice · klik judul kolom untuk mengurutkan
         </p>
-        <button
-          type="button"
-          onClick={exportCsv}
-          className={buttonClasses("outline", "sm")}
-        >
-          <Download className="h-3.5 w-3.5" /> Ekspor CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Cari invoice, ayah, santri, status…"
+              aria-label="Cari data verifikasi"
+              className="h-9 w-56 rounded-xl border border-stone-200 bg-white pl-8 pr-8 text-xs text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-emerald-700 sm:w-72"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-stone-400 hover:text-stone-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={exportCsv}
+            className={buttonClasses("outline", "sm")}
+          >
+            <Download className="h-3.5 w-3.5" /> Ekspor CSV
+          </button>
+        </div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] text-sm">
