@@ -64,7 +64,7 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-950/10 bg-[#f8f5ee]/85 backdrop-blur-xl">
+    <header className="border-b border-emerald-950/10 bg-[#f8f5ee]">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="min-w-0" aria-label={siteName}>
           <Logo siteName={siteName} hideNameOnMobile />
