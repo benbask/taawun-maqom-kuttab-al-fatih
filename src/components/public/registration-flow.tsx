@@ -444,67 +444,68 @@ export function RegistrationFlow({
 
             <div className="mt-4 scroll-mt-3" ref={searchRef}>
               <Label htmlFor="santri-search">Cari nama santri</Label>
-              <Input
-                id="santri-search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  if (event.target.value.length === 1) revealSearch();
-                }}
-                onFocus={revealSearch}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && matches.length === 1) {
-                    event.preventDefault();
-                    toggleChild(matches[0]);
-                    setQuery("");
-                  }
-                }}
-                placeholder="Ketik satu huruf nama santri"
-                autoComplete="off"
-              />
+              <div className="relative">
+                <Input
+                  id="santri-search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    if (event.target.value.length === 1) revealSearch();
+                  }}
+                  onFocus={revealSearch}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && matches.length === 1) {
+                      event.preventDefault();
+                      toggleChild(matches[0]);
+                      setQuery("");
+                    }
+                  }}
+                  placeholder="Ketik satu huruf nama santri"
+                  autoComplete="off"
+                />
+                {query.trim() && (
+                  <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 space-y-2 overflow-y-auto rounded-xl border border-stone-200 bg-white p-2 shadow-lg">
+                    {matches.length > 0 && (
+                      <p className="px-2 pb-1 text-[10px] font-semibold text-stone-400">
+                        Ketuk nama untuk memilih · saudara kandung otomatis ikut
+                      </p>
+                    )}
+                    {matches.length ? (
+                      matches.map((entry) => {
+                        const active = selectedIds.includes(entry.id);
+                        return (
+                          <button
+                            key={entry.id}
+                            type="button"
+                            onClick={() => {
+                              toggleChild(entry);
+                              setQuery("");
+                            }}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold transition active:translate-y-px",
+                              active
+                                ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300"
+                                : "text-stone-700 hover:bg-emerald-50/60",
+                            )}
+                          >
+                            {entry.name}
+                            {active && <CheckCircle2 className="h-4 w-4 text-emerald-700" />}
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <p className="p-3 text-center text-xs text-stone-500">
+                        Tidak ada santri yang cocok.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
               <FieldHint>
-                Ketuk nama yang muncul di bawah untuk memilihnya. Nama ayah
-                tidak ditampilkan di sini, tetapi tersimpan di sistem untuk
-                pencocokan dan verifikasi admin.
+                Ketuk nama yang muncul tepat di bawah kolom ini untuk memilihnya.
+                Nama ayah tidak ditampilkan di sini, tetapi tersimpan di sistem
+                untuk pencocokan dan verifikasi admin.
               </FieldHint>
-
-              {query.trim() && (
-                <div className="mt-2 max-h-60 space-y-2 overflow-y-auto rounded-xl border border-stone-200 bg-white p-2">
-                  {matches.length > 0 && (
-                    <p className="px-2 pb-1 text-[10px] font-semibold text-stone-400">
-                      Ketuk nama untuk memilih · saudara kandung otomatis ikut
-                    </p>
-                  )}
-                  {matches.length ? (
-                    matches.map((entry) => {
-                      const active = selectedIds.includes(entry.id);
-                      return (
-                        <button
-                          key={entry.id}
-                          type="button"
-                          onClick={() => {
-                            toggleChild(entry);
-                            setQuery("");
-                          }}
-                          className={cn(
-                            "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold transition active:translate-y-px",
-                            active
-                              ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300"
-                              : "text-stone-700 hover:bg-emerald-50/60",
-                          )}
-                        >
-                          {entry.name}
-                          {active && <CheckCircle2 className="h-4 w-4 text-emerald-700" />}
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <p className="p-3 text-center text-xs text-stone-500">
-                      Tidak ada santri yang cocok.
-                    </p>
-                  )}
-                </div>
-              )}
 
               {selected.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
