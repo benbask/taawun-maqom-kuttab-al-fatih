@@ -442,7 +442,7 @@ export function RegistrationFlow({
               </select>
             </div>
 
-            <div className="mt-4 scroll-mt-24" ref={searchRef}>
+            <div className="mt-4 scroll-mt-3" ref={searchRef}>
               <Label htmlFor="santri-search">Cari nama santri</Label>
               <Input
                 id="santri-search"
