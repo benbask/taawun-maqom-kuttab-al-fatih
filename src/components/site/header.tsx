@@ -64,7 +64,7 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="border-b border-emerald-950/10 bg-[#f8f5ee]">
+    <header className="relative z-40 border-b border-emerald-950/10 bg-[#f8f5ee]">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="min-w-0" aria-label={siteName}>
           <Logo siteName={siteName} hideNameOnMobile />
@@ -150,7 +150,7 @@ export function SiteHeader({
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-11 w-56 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
+              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
                 {contactWhatsApp && (
                   <a
                     href={waLink(contactWhatsApp, WA_MESSAGE)}
