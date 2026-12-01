@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -69,6 +69,13 @@ export function RegistrationFlow({
   );
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  function revealSearch() {
+    window.setTimeout(() => {
+      searchRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+  }
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
     directory
       .filter((entry) => initialNis.includes(entry.nis))
@@ -435,12 +442,16 @@ export function RegistrationFlow({
               </select>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4 scroll-mt-24" ref={searchRef}>
               <Label htmlFor="santri-search">Cari nama santri</Label>
               <Input
                 id="santri-search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  if (event.target.value.length === 1) revealSearch();
+                }}
+                onFocus={revealSearch}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && matches.length === 1) {
                     event.preventDefault();
