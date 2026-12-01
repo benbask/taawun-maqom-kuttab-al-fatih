@@ -27,23 +27,33 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           </p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link className="hover:text-white" href="/daftar">
-                Pendaftaran Maqom &amp; Ta&apos;awun
+              <Link className="hover:text-white" href="/#kebutuhan">
+                Kebutuhan
               </Link>
             </li>
             <li>
-              <Link className="hover:text-white" href="/tambah">
-                Tambah Ta&apos;awun
+              <Link className="hover:text-white" href="/#rekap">
+                Rekap Ta&apos;awun
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-white" href="/#alur">
+                Alur pendaftaran
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-white" href="/rekap">
+                Rekapitulasi data
+              </Link>
+            </li>
+            <li>
+              <Link className="inline-flex items-center gap-1 hover:text-white" href="/verifikasi">
+                Verifikasi <ArrowUpRight className="h-3 w-3" />
               </Link>
             </li>
             <li>
               <Link className="hover:text-white" href="/akun">
-                Riwayat Saya
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex items-center gap-1 hover:text-white" href="/verifikasi" target="_blank">
-                Verifikasi publik <ArrowUpRight className="h-3.5 w-3.5" />
+                Akun Saya
               </Link>
             </li>
             <li>

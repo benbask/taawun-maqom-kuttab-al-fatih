@@ -17,6 +17,7 @@ import {
 import { ClassSelect } from "@/components/public/class-select";
 import { ShareClassButton } from "@/components/public/share-class-button";
 import { ViewDetailButton } from "@/components/public/view-detail-button";
+import { ParticipationBar } from "@/components/site/participation-bar";
 import { ScrollToVerification } from "@/components/public/scroll-to-verification";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -285,6 +286,7 @@ export default async function VerificationPage({
                         {row.participationPercent}% · {row.participatingFathers}/
                         {row.eligibleFathers} ayah
                       </span>
+                      <ParticipationBar percent={row.participationPercent} className="max-w-[180px]" />
                       {row.zeroCount > 0 && (
                         <span className="mt-0.5 block text-[10px] font-normal text-amber-700">
                           +{row.zeroCount} tanpa nominal (kelas kakak)
@@ -387,6 +389,7 @@ export default async function VerificationPage({
                       <span className="mt-0.5 block text-[10px] text-stone-400">
                         {row.participatingFathers}/{row.eligibleFathers} ayah
                       </span>
+                      <ParticipationBar percent={row.participationPercent} className="max-w-[160px]" />
                     </td>
                     <td className="px-5 py-3.5 text-right font-bold text-emerald-900">
                       {formatRupiah(row.total)}

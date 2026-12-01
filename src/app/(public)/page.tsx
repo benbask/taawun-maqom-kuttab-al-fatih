@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ProgressBar } from "@/components/site/progress-bar";
+import { ParticipationBar } from "@/components/site/participation-bar";
 import { TopContributorsCard } from "@/components/site/top-contributors";
 import { ShareProgressButton } from "@/components/public/share-progress-button";
 import { ShareClassButton } from "@/components/public/share-class-button";
@@ -531,6 +532,7 @@ export default async function HomePage() {
                         <span className="mt-0.5 block text-[10px] text-stone-400">
                           {row.participatingFathers}/{row.eligibleFathers} ayah
                         </span>
+                        <ParticipationBar percent={row.participationPercent} />
                       </td>
                       <td className="px-5 py-3.5 text-right font-bold text-emerald-900">
                         {formatRupiah(row.total)}
@@ -581,7 +583,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+      <section id="alur" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">
             Alur mudah

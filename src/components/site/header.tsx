@@ -20,8 +20,10 @@ const WA_MESSAGE =
 
 const baseLinks = [
   { href: "/#kebutuhan", label: "Kebutuhan" },
-  { href: "/#rekap", label: "Rekap" },
-  { href: "/verifikasi", label: "Verifikasi", newTab: true },
+  { href: "/#rekap", label: "Rekap Ta'awun" },
+  { href: "/#alur", label: "Alur" },
+  { href: "/rekap", label: "Rekapitulasi" },
+  { href: "/verifikasi", label: "Verifikasi" },
 ];
 
 export function SiteHeader({
@@ -59,8 +61,8 @@ export function SiteHeader({
   const links = [
     ...baseLinks,
     signedIn
-      ? { href: "/akun", label: "Akun", newTab: false }
-      : { href: "/masuk", label: "Masuk", newTab: false },
+      ? { href: "/akun", label: "Akun" }
+      : { href: "/masuk", label: "Masuk" },
   ];
 
   return (
@@ -75,12 +77,9 @@ export function SiteHeader({
             <Link
               key={link.href}
               href={link.href}
-              target={link.newTab ? "_blank" : undefined}
-              rel={link.newTab ? "noopener noreferrer" : undefined}
               className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 transition-colors hover:bg-emerald-900/5 hover:text-emerald-900"
             >
               {link.label}
-              {link.newTab && <ArrowUpRight className="h-3.5 w-3.5" />}
             </Link>
           ))}
         </nav>
@@ -169,13 +168,10 @@ export function SiteHeader({
                   <Link
                     key={link.href}
                     href={link.href}
-                    target={link.newTab ? "_blank" : undefined}
-                    rel={link.newTab ? "noopener noreferrer" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-700 hover:bg-emerald-50 hover:text-emerald-900"
                   >
                     {link.label}
-                    {link.newTab && <ArrowUpRight className="h-3.5 w-3.5" />}
                   </Link>
                 ))}
                 <Link
