@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -70,6 +70,17 @@ export function RegistrationFlow({
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLDivElement>(null);
+  const pendingFlight = useRef<{
+    id: string;
+    name: string;
+    from: { x: number; y: number };
+  } | null>(null);
+  const [flying, setFlying] = useState<{
+    name: string;
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+  } | null>(null);
+  const [justAdded, setJustAdded] = useState<string | null>(null);
 
   function revealSearch() {
     window.setTimeout(() => {
@@ -81,6 +92,33 @@ export function RegistrationFlow({
       .filter((entry) => initialNis.includes(entry.nis))
       .map((entry) => entry.id),
   );
+
+  useEffect(() => {
+    const pending = pendingFlight.current;
+    if (!pending || !selectedIds.includes(pending.id)) return;
+
+    const chip = document.querySelector<HTMLElement>(
+      `[data-child-chip="${pending.id}"]`,
+    );
+    pendingFlight.current = null;
+    if (!chip) return;
+
+    const rect = chip.getBoundingClientRect();
+    setFlying({
+      name: pending.name,
+      from: pending.from,
+      to: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+    });
+    setJustAdded(pending.id);
+
+    const flyTimer = window.setTimeout(() => setFlying(null), 700);
+    const chipTimer = window.setTimeout(() => setJustAdded(null), 700);
+    return () => {
+      window.clearTimeout(flyTimer);
+      window.clearTimeout(chipTimer);
+    };
+  }, [selectedIds]);
+
   const [amount, setAmount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -456,6 +494,17 @@ export function RegistrationFlow({
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && matches.length === 1) {
                       event.preventDefault();
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      if (!selectedIds.includes(matches[0].id)) {
+                        pendingFlight.current = {
+                          id: matches[0].id,
+                          name: matches[0].name,
+                          from: {
+                            x: rect.left + rect.width / 2,
+                            y: rect.top + rect.height / 2,
+                          },
+                        };
+                      }
                       toggleChild(matches[0]);
                       setQuery("");
                     }
@@ -477,7 +526,18 @@ export function RegistrationFlow({
                           <button
                             key={entry.id}
                             type="button"
-                            onClick={() => {
+                            onClick={(event) => {
+                              const rect = event.currentTarget.getBoundingClientRect();
+                              if (!selectedIds.includes(entry.id)) {
+                                pendingFlight.current = {
+                                  id: entry.id,
+                                  name: entry.name,
+                                  from: {
+                                    x: rect.left + rect.width / 2,
+                                    y: rect.top + rect.height / 2,
+                                  },
+                                };
+                              }
                               toggleChild(entry);
                               setQuery("");
                             }}
@@ -512,11 +572,17 @@ export function RegistrationFlow({
                   {selected.map((entry) => (
                     <button
                       key={entry.id}
+                      data-child-chip={entry.id}
                       type="button"
                       onClick={() => toggleChild(entry)}
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-95",
+                        justAdded === entry.id && "child-chip-pop",
+                      )}
                     >
-                      {entry.name} ×
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      {entry.name}
+                      <span className="text-emerald-400">×</span>
                     </button>
                   ))}
                 </div>
@@ -700,6 +766,30 @@ export function RegistrationFlow({
           </p>
         </div>
       </aside>
+
+      {flying && (
+        <div className="no-print pointer-events-none fixed inset-0 z-[200]" aria-hidden="true">
+          <span
+            className="flight-pill"
+            style={
+              {
+                left: flying.from.x,
+                top: flying.from.y,
+                "--fly-x": `${flying.to.x - flying.from.x}px`,
+                "--fly-y": `${flying.to.y - flying.from.y}px`,
+              } as React.CSSProperties
+            }
+          >
+            {flying.name}
+          </span>
+          <span
+            className="flight-check"
+            style={{ left: flying.to.x, top: flying.to.y }}
+          >
+            ✓
+          </span>
+        </div>
+      )}
     </form>
   );
 }
