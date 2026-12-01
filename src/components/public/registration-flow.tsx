@@ -140,7 +140,15 @@ export function RegistrationFlow({
 
   async function submitActive() {
     if (!selected.length) {
-      setError("Pilih minimal satu nama santri.");
+      if (matches.length === 1) {
+        toggleChild(matches[0]);
+        setQuery("");
+        setError("Santri dipilih. Silakan tekan tombol bayar sekali lagi.");
+        return;
+      }
+      setError(
+        "Ketuk nama santri pada hasil pencarian untuk memilihnya, lalu tekan tombol bayar.",
+      );
       return;
     }
     if (!youngestClass) {
@@ -433,16 +441,29 @@ export function RegistrationFlow({
                 id="santri-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && matches.length === 1) {
+                    event.preventDefault();
+                    toggleChild(matches[0]);
+                    setQuery("");
+                  }
+                }}
                 placeholder="Ketik satu huruf nama santri"
                 autoComplete="off"
               />
               <FieldHint>
-                Nama ayah tidak ditampilkan di sini, tetapi tersimpan di sistem
-                untuk pencocokan dan verifikasi admin.
+                Ketuk nama yang muncul di bawah untuk memilihnya. Nama ayah
+                tidak ditampilkan di sini, tetapi tersimpan di sistem untuk
+                pencocokan dan verifikasi admin.
               </FieldHint>
 
               {query.trim() && (
                 <div className="mt-2 max-h-60 space-y-2 overflow-y-auto rounded-xl border border-stone-200 bg-white p-2">
+                  {matches.length > 0 && (
+                    <p className="px-2 pb-1 text-[10px] font-semibold text-stone-400">
+                      Ketuk nama untuk memilih · saudara kandung otomatis ikut
+                    </p>
+                  )}
                   {matches.length ? (
                     matches.map((entry) => {
                       const active = selectedIds.includes(entry.id);
