@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUpRight,
   HandHeart,
@@ -37,7 +38,22 @@ export function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [formFocused, setFormFocused] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  function toggleMenu() {
+    if (!menuOpen) {
+      const rect = buttonRef.current?.getBoundingClientRect();
+      if (rect) {
+        setMenuPos({
+          top: rect.bottom + 8,
+          right: Math.max(8, window.innerWidth - rect.right),
+        });
+      }
+    }
+    setMenuOpen((open) => !open);
+  }
 
   useEffect(() => {
     const isField = (target: EventTarget | null) =>
@@ -70,19 +86,25 @@ export function SiteHeader({
     if (!menuOpen) return;
 
     function closeOnOutside(event: PointerEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
+      const target = event.target as Node;
+      if (buttonRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setMenuOpen(false);
     }
     function closeOnKey(event: KeyboardEvent) {
       if (event.key === "Escape") setMenuOpen(false);
     }
+    function closeOnScroll() {
+      setMenuOpen(false);
+    }
 
     document.addEventListener("pointerdown", closeOnOutside);
     document.addEventListener("keydown", closeOnKey);
+    window.addEventListener("scroll", closeOnScroll, { passive: true });
     return () => {
       document.removeEventListener("pointerdown", closeOnOutside);
       document.removeEventListener("keydown", closeOnKey);
+      window.removeEventListener("scroll", closeOnScroll);
     };
   }, [menuOpen]);
 
@@ -170,18 +192,25 @@ export function SiteHeader({
           </Link>
           {signedIn && <UserLogoutButton compact />}
 
-          <div className="relative lg:hidden" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-              aria-expanded={menuOpen}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 shadow-sm transition active:translate-y-px"
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-            {menuOpen && (
-              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-black/10 bg-white/10 p-2 shadow-xl ring-1 ring-black/5 backdrop-blur-[10px]">
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={toggleMenu}
+            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={menuOpen}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 shadow-sm transition active:translate-y-px lg:hidden"
+          >
+            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+          {menuOpen &&
+            menuPos &&
+            typeof document !== "undefined" &&
+            createPortal(
+              <div
+                ref={menuRef}
+                style={{ position: "fixed", top: menuPos.top, right: menuPos.right }}
+                className="z-50 w-56 rounded-2xl border border-black/10 bg-transparent p-2 backdrop-blur-[10px] lg:hidden"
+              >
                 {contactWhatsApp && (
                   <a
                     href={waLink(contactWhatsApp, WA_MESSAGE)}
@@ -214,9 +243,9 @@ export function SiteHeader({
                   Panel Admin
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
-              </div>
+              </div>,
+              document.body,
             )}
-          </div>
         </div>
       </div>
     </header>
