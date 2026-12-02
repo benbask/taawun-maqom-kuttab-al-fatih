@@ -161,6 +161,7 @@ export interface Invoice {
   total_amount: number;
   status: InvoiceStatus;
   qris_payload: string | null;
+  payment_method?: "qris" | "manual";
   proof_url: string | null;
   proof_uploaded_at: string | null;
   reject_reason: string | null;
@@ -359,6 +360,7 @@ export interface CreateInvoiceInput {
     description?: string | null;
     amount: number;
   }>;
+  paymentMethod?: "qris" | "manual";
 }
 
 export interface StatsBundle {

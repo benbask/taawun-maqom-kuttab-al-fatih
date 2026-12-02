@@ -511,7 +511,7 @@ export const demoStore: Store = {
       ).toISOString();
 
       let qrisPayload: string | null = null;
-      if (db.settings.qris_payload) {
+      if (db.settings.qris_payload && input.paymentMethod !== "manual") {
         try {
           qrisPayload = toDynamicQris(db.settings.qris_payload, {
             amount: totalAmount,
@@ -532,6 +532,7 @@ export const demoStore: Store = {
         total_amount: totalAmount,
         status: "pending",
         qris_payload: qrisPayload,
+        payment_method: input.paymentMethod ?? "qris",
         proof_url: null,
         proof_uploaded_at: null,
         reject_reason: null,

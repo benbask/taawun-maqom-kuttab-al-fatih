@@ -11,6 +11,7 @@ import {
   Download,
   FileText,
   Info,
+  MessageCircle,
   QrCode,
   Receipt,
   ScanLine,
@@ -25,9 +26,11 @@ import { InvoiceProofUploader } from "@/components/public/invoice-proof-uploader
 import { ProofUploadTrigger } from "@/components/public/proof-upload-trigger";
 import {
   formatDateTime,
+  formatPhoneIntl,
   formatRupiah,
   invoiceStatusLabel,
   invoiceStatusTone,
+  waLink,
 } from "@/lib/format";
 import { qrDataUrl } from "@/lib/qr-image";
 import { safeSettings } from "@/lib/safe";
@@ -94,6 +97,28 @@ export default async function InvoicePage({
   const qrisOwner =
     settings.qris_merchant_name?.trim() || settings.site_name || "Penerima QRIS";
 
+  const manualMessage =
+    `Assalamu'alaikum, saya ingin konfirmasi pembayaran Ta'awun.\n\n` +
+    `Invoice: ${invoice.invoice_no}\n` +
+    `Ayah: ${invoice.family.parent_name}\n` +
+    `Total transfer: ${formatRupiah(invoice.total_amount)}\n` +
+    `Kode unik: ${invoice.unique_code}\n\n` +
+    `Saya akan mengunggah bukti transfer melalui halaman invoice ini.`;
+  const manualContacts = [
+    {
+      label: "Bendahara Pak Mustapha Kamal",
+      phone: "6281398872747",
+    },
+    {
+      label: "Bendahara Pak Rizal",
+      phone: "6285840027776",
+    },
+    {
+      label: "Admin",
+      phone: settings.admin_whatsapp?.trim() || settings.contact_whatsapp?.trim() || "",
+    },
+  ].filter((contact) => Boolean(contact.phone));
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <InvoiceStatusPoller
@@ -124,7 +149,74 @@ export default async function InvoicePage({
 
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <div className="space-y-4">
-          {qr ? (
+          {invoice.payment_method === "manual" ? (
+            <Card className="overflow-hidden">
+              <div className="bg-emerald-950 px-5 py-4 text-emerald-50">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/80">
+                  <Banknote className="h-3.5 w-3.5" /> Pembayaran manual
+                </p>
+                <p className="mt-1 text-sm text-emerald-100/70">
+                  {invoice.family.parent_name} • {invoice.invoice_no}
+                </p>
+              </div>
+              <div className="space-y-3 p-5">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+                  <p className="text-xs font-semibold text-amber-900">
+                    Total transfer:{" "}
+                    <span className="font-extrabold text-amber-950">
+                      {formatRupiah(invoice.total_amount)}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-amber-800/80">
+                    Pokok {formatRupiah(invoice.base_amount)} + kode unik{" "}
+                    {invoice.unique_code}
+                  </p>
+                </div>
+
+                <p className="text-sm font-bold text-stone-800">
+                  Hubungi salah satu bendahara untuk konfirmasi transfer
+                </p>
+                <div className="grid gap-2">
+                  {manualContacts.map((contact) => (
+                    <a
+                      key={contact.label}
+                      href={waLink(contact.phone, manualMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonClasses(
+                        "outline",
+                        "md",
+                        "w-full justify-start gap-3",
+                      )}
+                    >
+                      <MessageCircle className="h-4 w-4 shrink-0 text-emerald-700" />
+                      <span className="min-w-0 flex-1 text-left">
+                        <span className="block truncate text-sm font-bold">
+                          {contact.label}
+                        </span>
+                        <span className="block font-mono text-[11px] font-normal text-stone-500">
+                          {formatPhoneIntl(contact.phone)}
+                        </span>
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+                    </a>
+                  ))}
+                </div>
+
+                <div className="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                  <p className="text-xs leading-relaxed text-stone-600">
+                    Setelah transfer, unggah bukti pada kartu “Unggah bukti
+                    transfer” di bawah. Admin akan memverifikasi seperti biasa.
+                  </p>
+                </div>
+
+                <div className="px-1 pt-1">
+                  <ProofUploadTrigger />
+                </div>
+              </div>
+            </Card>
+          ) : qr ? (
             <Card className="overflow-hidden">
               <div className="bg-emerald-950 px-5 py-4 text-emerald-50">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300/80">

@@ -111,7 +111,7 @@ async function ensureSettings() {
 }
 
 async function ensureQris(invoice: InvoiceWithDetails) {
-  if (invoice.qris_payload) return invoice;
+  if (invoice.payment_method === "manual" || invoice.qris_payload) return invoice;
   const settings = await ensureSettings();
   if (!settings.qris_payload) return invoice;
   try {
@@ -573,6 +573,16 @@ export const supabaseStore: Store = {
 
     const invoice = await fetchInvoice((data as Invoice).id);
     if (!invoice) throw new Error("Invoice gagal dibuat.");
+
+    if (input.paymentMethod === "manual") {
+      const { error: manualError } = await db()
+        .from("invoices")
+        .update({ payment_method: "manual" })
+        .eq("id", invoice.id);
+      if (manualError) throw new Error(manualError.message);
+      return { ...invoice, payment_method: "manual" as const };
+    }
+
     const withQris = await ensureQris(invoice);
 
     // Tagihan milik keluarga demo tidak boleh masuk rekap/verifikasi publik.

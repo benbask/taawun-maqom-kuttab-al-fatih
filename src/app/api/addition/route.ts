@@ -92,6 +92,7 @@ export async function POST(request: NextRequest) {
           amount: parsed.data.amount,
         },
       ],
+      paymentMethod: parsed.data.paymentMethod,
     });
 
     await store.addAuditLog({

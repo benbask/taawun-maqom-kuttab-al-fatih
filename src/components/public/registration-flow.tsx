@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
+  Banknote,
   CheckCircle2,
   GraduationCap,
   HandHeart,
@@ -120,6 +121,7 @@ export function RegistrationFlow({
   }, [selectedIds]);
 
   const [amount, setAmount] = useState(0);
+  const paymentMethodRef = useRef<"qris" | "manual">("qris");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -218,6 +220,7 @@ export function RegistrationFlow({
           childIds: selectedIds,
           amount,
           joinMaqom: joinChoice === "maqom",
+          paymentMethod: paymentMethodRef.current,
         }),
       });
       const data = (await response.json()) as {
@@ -266,7 +269,11 @@ export function RegistrationFlow({
         return;
       }
       toast.success("Data alumni tersimpan. Lanjut Ta'awun.");
-      router.push("/tambah");
+      router.push(
+        paymentMethodRef.current === "manual"
+          ? "/tambah?metode=manual"
+          : "/tambah",
+      );
       router.refresh();
     } catch {
       setError("Tidak dapat menghubungi server.");
@@ -300,7 +307,11 @@ export function RegistrationFlow({
       const response = await fetch("/api/addition", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, note: `Ta'awun ${parentName.trim()}` }),
+        body: JSON.stringify({
+          amount,
+          note: `Ta'awun ${parentName.trim()}`,
+          paymentMethod: paymentMethodRef.current,
+        }),
       });
       const data = (await response.json()) as {
         ok?: boolean;
@@ -742,16 +753,39 @@ export function RegistrationFlow({
                 bawah ini.
               </p>
             </div>
-            <Button type="submit" className="w-full" size="lg" loading={loading}>
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Wallet className="h-4 w-4" />
-              )}
-              {stage === "alumni" ? "Simpan & lanjut Ta'awun" : "Buat QRIS pembayaran"}
-            </Button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                loading={loading}
+                onClick={() => {
+                  paymentMethodRef.current = "qris";
+                }}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Wallet className="h-4 w-4" />
+                )}
+                {stage === "alumni" ? "Simpan & lanjut Ta'awun" : "Buat QRIS pembayaran"}
+              </Button>
+              <Button
+                type="submit"
+                variant="outline"
+                className="w-full"
+                size="lg"
+                loading={loading}
+                onClick={() => {
+                  paymentMethodRef.current = "manual";
+                }}
+              >
+                <Banknote className="h-4 w-4" /> Bayar manual
+              </Button>
+            </div>
             <FieldHint className="mt-2 text-center">
-              Anda akan diarahkan ke halaman invoice.
+              Data Anda tetap tersimpan. Pembayaran manual menampilkan kontak
+              bendahara pada halaman invoice.
             </FieldHint>
           </div>
         </Card>

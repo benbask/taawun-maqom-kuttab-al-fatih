@@ -12,7 +12,14 @@ export const metadata: Metadata = {
     "Tambahkan Ta'awun untuk santri, kelas, atau kebutuhan umum Maqom Kuttab Al Fatih Lampung.",
 };
 
-export default async function AdditionPage() {
+export default async function AdditionPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const rawMethod = Array.isArray(params.metode) ? params.metode[0] : params.metode;
+  const initialMethod = rawMethod === "manual" ? "manual" : "qris";
   const session = await getUserSession();
   const store = getStore();
 
@@ -59,6 +66,7 @@ export default async function AdditionPage() {
         classes={classes}
         initialPhone={session ? phoneLocal(session.phone) : ""}
         initialStudents={students}
+        initialMethod={initialMethod}
       />
     </div>
   );

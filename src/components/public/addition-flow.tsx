@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Banknote,
   CheckCircle2,
   Info,
   Loader2,
@@ -41,12 +42,15 @@ export function AdditionFlow({
   classes,
   initialPhone,
   initialStudents,
+  initialMethod,
 }: {
   classes: ClassRecord[];
   initialPhone: string;
   initialStudents: StudentOption[];
+  initialMethod?: "qris" | "manual";
 }) {
   const router = useRouter();
+  const paymentMethodRef = useRef<"qris" | "manual">(initialMethod ?? "qris");
   const [stage, setStage] = useState<"phone" | "form">(
     initialPhone ? "form" : "phone",
   );
@@ -146,6 +150,7 @@ export function AdditionFlow({
           amount,
           note: note.trim() || undefined,
           linkFamilyId: existing.length && confirmAgain ? existing[0].familyId : null,
+          paymentMethod: paymentMethodRef.current,
         }),
       });
       const data = (await response.json()) as {
@@ -370,18 +375,37 @@ export function AdditionFlow({
             </div>
           </div>
           <div className="p-5 pt-0">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Button
               type="submit"
               className="w-full"
               size="lg"
               loading={loading}
               disabled={loading || (existing.length > 0 && confirmAgain !== true)}
+              onClick={() => {
+                paymentMethodRef.current = "qris";
+              }}
             >
               <Wallet className="h-4 w-4" /> Buat QRIS pembayaran
             </Button>
-            <FieldHint className="mt-2 text-center">
-              QRIS dinamis langsung menampilkan total transfer.
-            </FieldHint>
+            <Button
+              type="submit"
+              variant="outline"
+              className="w-full"
+              size="lg"
+              loading={loading}
+              disabled={loading || (existing.length > 0 && confirmAgain !== true)}
+              onClick={() => {
+                paymentMethodRef.current = "manual";
+              }}
+            >
+              <Banknote className="h-4 w-4" /> Bayar manual
+            </Button>
+          </div>
+          <FieldHint className="mt-2 text-center">
+            Kedua tombol menyimpan data. Manual menampilkan kontak bendahara
+            pada halaman invoice.
+          </FieldHint>
           </div>
         </Card>
 

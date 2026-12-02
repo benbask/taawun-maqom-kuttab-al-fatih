@@ -41,6 +41,7 @@ export const registrationSchema = z.object({
     .min(1, "Minimal satu anak.")
     .max(10, "Maksimal 10 anak."),
   customData: z.record(z.string(), z.unknown()).optional(),
+  paymentMethod: z.enum(["qris", "manual"]).optional(),
 });
 
 export const studentCreateSchema = z.object({
@@ -58,6 +59,7 @@ export const additionSchema = z.object({
     .max(100_000_000, "Nominal terlalu besar."),
   note: z.string().trim().max(300).optional(),
   linkFamilyId: z.string().uuid().nullable().optional(),
+  paymentMethod: z.enum(["qris", "manual"]).optional(),
 });
 
 export const googleTokenSchema = z.object({

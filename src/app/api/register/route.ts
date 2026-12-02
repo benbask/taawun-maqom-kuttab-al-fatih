@@ -102,6 +102,7 @@ export async function POST(request: NextRequest) {
         description: `Ta'awun ${student.name}`,
         amount: parsed.data.children[index].amount,
       })),
+      paymentMethod: parsed.data.paymentMethod,
     });
 
     await store.addAuditLog({

@@ -17,6 +17,7 @@ const schema = z.object({
     .min(1000, "Nominal minimal Rp 1.000.")
     .max(100_000_000, "Nominal terlalu besar."),
   joinMaqom: z.boolean().optional(),
+  paymentMethod: z.enum(["qris", "manual"]).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -111,6 +112,7 @@ export async function POST(request: NextRequest) {
           amount: parsed.data.amount,
         },
       ],
+      paymentMethod: parsed.data.paymentMethod,
     });
 
     await store.addAuditLog({
