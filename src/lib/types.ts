@@ -271,6 +271,19 @@ export interface OtsSummary {
   belumDaftar: number;
   /** Ayah dengan bukti transfer terunggah (termasuk menunggu verifikasi). */
   bertaawun: number;
+  /** Daftar nama partisipan untuk ditampilkan saat info diklik. */
+  participants?: OtsParticipant[];
+}
+
+export interface OtsParticipant {
+  /** Nama ayah (partisipan). */
+  name: string;
+  /** Status keikutsertaan Maqom. */
+  status: "hadir" | "tidak" | "belum";
+  /** Sudah punya akun/family terdaftar. */
+  terdaftar: boolean;
+  /** Ayah dengan bukti transfer terunggah. */
+  bertaawun: boolean;
 }
 
 export interface PublicStats {

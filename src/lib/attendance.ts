@@ -168,5 +168,11 @@ export function buildOtsSummary(
     bertaawun: rows.filter(
       (row) => Boolean(row.familyId) && donors.has(row.familyId as string),
     ).length,
+    participants: rows.map((row) => ({
+      name: row.fatherName,
+      status: row.status,
+      terdaftar: Boolean(row.familyId),
+      bertaawun: Boolean(row.familyId) && donors.has(row.familyId as string),
+    })),
   };
 }

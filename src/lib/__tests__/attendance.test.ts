@@ -42,7 +42,7 @@ describe("ringkasan OTS publik", () => {
     ];
     const summary = buildOtsSummary(entries, families, ["f1"]);
 
-    expect(summary).toEqual({
+    expect(summary).toMatchObject({
       total: 3,
       terdaftar: 2,
       hadir: 1,
@@ -50,6 +50,11 @@ describe("ringkasan OTS publik", () => {
       belumDaftar: 1,
       bertaawun: 1,
     });
+    expect(summary.participants?.map((p) => p.name).sort()).toEqual([
+      "Ahmad",
+      "Budi",
+      "Joko",
+    ]);
   });
 
   it("menghitung alumni yang ikut Maqom sebagai hadir", () => {
