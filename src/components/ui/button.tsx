@@ -32,7 +32,7 @@ const sizes: Record<Size, string> = {
  * - Transisi halus untuk transform & warna.
  */
 const base = cn(
-  "relative isolate inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold",
+  "relative isolate inline-flex cursor-pointer select-none items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold",
   "transition duration-150 ease-out",
   "active:translate-y-px active:scale-[0.98] active:shadow-none",
   "motion-reduce:transition-none motion-reduce:active:translate-y-0 motion-reduce:active:scale-100",
