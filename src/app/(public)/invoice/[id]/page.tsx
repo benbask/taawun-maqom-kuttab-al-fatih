@@ -97,27 +97,35 @@ export default async function InvoicePage({
   const qrisOwner =
     settings.qris_merchant_name?.trim() || settings.site_name || "Penerima QRIS";
 
-  const manualMessage =
-    `Assalamu'alaikum, saya ingin konfirmasi pembayaran Ta'awun.\n\n` +
-    `Invoice: ${invoice.invoice_no}\n` +
-    `Ayah: ${invoice.family.parent_name}\n` +
-    `Total transfer: ${formatRupiah(invoice.total_amount)}\n` +
-    `Kode unik: ${invoice.unique_code}\n\n` +
-    `Saya akan mengunggah bukti transfer melalui halaman invoice ini.`;
   const manualContacts = [
     {
       label: "Bendahara Pak Mustapha Kamal",
+      salutation: "Pak Mustapha Kamal",
       phone: "6281398872747",
     },
     {
       label: "Bendahara Pak Rizal",
+      salutation: "Pak Rizal",
       phone: "6285840027776",
     },
     {
       label: "Admin",
+      salutation: "Admin",
       phone: settings.admin_whatsapp?.trim() || settings.contact_whatsapp?.trim() || "",
     },
   ].filter((contact) => Boolean(contact.phone));
+
+  function manualMessage(salutation: string) {
+    return (
+      `Assalamu'alaikum,\n\n` +
+      `Saya ${invoice!.family.parent_name}.\n\n` +
+      `${salutation}, saya mau bayar Maqom manual.\n\n` +
+      `Invoice: ${invoice!.invoice_no}\n` +
+      `Total transfer: ${formatRupiah(invoice!.total_amount)}\n` +
+      `Kode unik: ${invoice!.unique_code}\n\n` +
+      `Saya akan mengunggah bukti transfer melalui halaman invoice ini.`
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -180,7 +188,7 @@ export default async function InvoicePage({
                   {manualContacts.map((contact) => (
                     <a
                       key={contact.label}
-                      href={waLink(contact.phone, manualMessage)}
+                      href={waLink(contact.phone, manualMessage(contact.salutation))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonClasses(
