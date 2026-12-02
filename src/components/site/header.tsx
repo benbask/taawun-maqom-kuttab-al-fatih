@@ -95,7 +95,7 @@ export function SiteHeader({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-black/10 backdrop-blur-2xl transition-transform duration-300 ${
+      className={`sticky top-0 z-40 border-b border-black/10 backdrop-blur-[10px] transition-transform duration-300 ${
         formFocused ? "-translate-y-full" : "translate-y-0"
       }`}
     >
@@ -181,7 +181,7 @@ export function SiteHeader({
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-black/10 bg-transparent p-2 shadow-xl backdrop-blur-2xl">
+              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-black/10 bg-white/10 p-2 shadow-xl ring-1 ring-black/5 backdrop-blur-[10px]">
                 {contactWhatsApp && (
                   <a
                     href={waLink(contactWhatsApp, WA_MESSAGE)}
