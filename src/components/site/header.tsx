@@ -36,7 +36,35 @@ export function SiteHeader({
   signedIn?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [formFocused, setFormFocused] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const isField = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (isField(event.target)) setFormFocused(true);
+    };
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        if (!isField(document.activeElement)) setFormFocused(false);
+      }, 0);
+    };
+    const onInput = (event: Event) => {
+      if (isField(event.target)) setFormFocused(true);
+    };
+
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    document.addEventListener("input", onInput);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("input", onInput);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -66,7 +94,11 @@ export function SiteHeader({
   ];
 
   return (
-    <header className="relative z-40 border-b border-emerald-950/10 bg-[#f8f5ee]">
+    <header
+      className={`sticky top-0 z-40 border-b border-emerald-950/10 bg-[#f8f5ee]/85 backdrop-blur-xl transition-transform duration-300 ${
+        formFocused ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="min-w-0" aria-label={siteName}>
           <Logo siteName={siteName} hideNameOnMobile />
@@ -149,7 +181,7 @@ export function SiteHeader({
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl">
+              <div className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-white/60 bg-white/85 p-2 shadow-xl backdrop-blur-xl">
                 {contactWhatsApp && (
                   <a
                     href={waLink(contactWhatsApp, WA_MESSAGE)}
