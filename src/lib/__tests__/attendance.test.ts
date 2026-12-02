@@ -61,4 +61,24 @@ describe("ringkasan OTS publik", () => {
     expect(summary.bertaawun).toBe(1);
     expect(summary.belumDaftar).toBe(1);
   });
+
+  it("menerapkan penanda admin untuk ayah yang belum punya akun", () => {
+    const entries = [entry("Adi Pangestu", "Ani"), entry("Joko", "Rani")];
+    const summary = buildOtsSummary(entries, [], [], [
+      {
+        id: "o1",
+        father_key: "adi pangestu",
+        display_name: "Adi Pangestu",
+        account_type: "ots",
+        source: "admin",
+        created_at: "2026-12-01T00:00:00.000Z",
+        updated_at: "2026-12-01T00:00:00.000Z",
+      },
+    ]);
+
+    expect(summary.total).toBe(2);
+    expect(summary.hadir).toBe(1);
+    expect(summary.terdaftar).toBe(0);
+    expect(summary.belumDaftar).toBe(1);
+  });
 });

@@ -18,11 +18,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const store = getStore();
-    const [entries, families] = await Promise.all([
+    const [entries, families, overrides] = await Promise.all([
       store.listStudentDirectory(),
       store.listAllFamilies(),
+      store.listAttendanceOverrides(),
     ]);
-    const rows: ExportRow[] = attendanceExportRows(buildAttendance(entries, families));
+    const rows: ExportRow[] = attendanceExportRows(buildAttendance(entries, families, overrides));
     const date = new Date().toISOString().slice(0, 10);
 
     if (format === "csv") {

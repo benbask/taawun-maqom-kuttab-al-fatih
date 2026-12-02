@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ADMIN_PERMISSIONS } from "@/lib/admin-permissions";
-import { buildClassAttendance, buildOtsSummary, attendanceStatus, normalizeFather } from "@/lib/attendance";
+import { buildClassAttendance, buildOtsSummary, normalizeFather, resolveAttendance } from "@/lib/attendance";
 import { displayChildName, displayFatherName } from "@/lib/name-display";
 import { supabaseServiceKey, supabaseUrl, UPLOAD_MAX_BYTES } from "@/lib/env";
 import { defaultSettings } from "@/lib/demo/defaults";
@@ -14,6 +14,7 @@ import type {
   AuditLog,
   ClassRecord,
   ClassDetailData,
+  AttendanceOverride,
   ShareAttendanceData,
   CreateInvoiceInput,
   Family,
@@ -86,6 +87,15 @@ function mapOtp(row: Record<string, unknown>): OtpRequest {
     ...(row as unknown as OtpRequest),
     attempts: num(row.attempts),
   };
+}
+
+async function fetchAttendanceOverrides(): Promise<AttendanceOverride[]> {
+  try {
+    const { data } = await db().from("attendance_overrides").select("*");
+    return (data ?? []) as AttendanceOverride[];
+  } catch {
+    return [];
+  }
 }
 
 async function ensureSettings() {
@@ -820,6 +830,7 @@ export const supabaseStore: Store = {
       must(await db().from("student_directory").select("*")),
       must(await db().from("families").select("*")),
     ]);
+    const overrides = await fetchAttendanceOverrides();
 
     const donorIds = new Set<string>();
     const studentIds = new Set<string>();
@@ -955,6 +966,7 @@ export const supabaseStore: Store = {
         directoryRows as StudentDirectoryEntry[],
         familyRows as Family[],
         donorIds,
+        overrides,
       ),
       perClass: classes
         .filter((cls) => perClassMap.has(cls.id))
@@ -978,6 +990,7 @@ export const supabaseStore: Store = {
             directoryRows as StudentDirectoryEntry[],
             familyRows as Family[],
             cls.name,
+            overrides,
           ),
         })),
       umumTotal,
@@ -993,6 +1006,10 @@ export const supabaseStore: Store = {
         .sort((a, b) => b.amount - a.amount)
         .slice(0, 10),
     };
+  },
+
+  async listAttendanceOverrides(): Promise<AttendanceOverride[]> {
+    return fetchAttendanceOverrides();
   },
 
   async getVerificationData(classId): Promise<VerificationData> {
@@ -1035,6 +1052,7 @@ export const supabaseStore: Store = {
       directoryRows as StudentDirectoryEntry[],
       familyRows as Family[],
       selectedClassName ?? "",
+      await fetchAttendanceOverrides(),
     );
 
     const invoices = must(
@@ -1208,6 +1226,7 @@ export const supabaseStore: Store = {
         .map((invoice) => String(invoice.family_id ?? ""))
         .filter(Boolean),
     );
+    const overrides = await fetchAttendanceOverrides();
 
     const rows = Array.from(childrenByFather.entries())
       .map(([key, children]) => {
@@ -1218,7 +1237,7 @@ export const supabaseStore: Store = {
           fatherName: displayFatherName(family ? String(family.parent_name ?? key) : key),
           children: children.map(displayChildName),
           contributed: Boolean(familyId) && donorIds.has(familyId),
-          attendance: family ? attendanceStatus(role) : ("belum" as const),
+          attendance: resolveAttendance(key, role, overrides),
         };
       })
       .sort((a, b) => a.fatherName.localeCompare(b.fatherName));
@@ -1238,6 +1257,7 @@ export const supabaseStore: Store = {
       must(await db().from("student_directory").select("*")),
       must(await db().from("families").select("*")),
     ]);
+    const overrides = await fetchAttendanceOverrides();
 
     const classByName = new Map(
       (classes as Array<Record<string, unknown>>)
@@ -1265,9 +1285,11 @@ export const supabaseStore: Store = {
       if (!classId) continue;
       const family = familyByFather.get(normalizeFather(String(entry.father_name ?? "")));
       if (family) mark(family.updated_at);
-      const status = family
-        ? attendanceStatus(family.account_type as Family["account_type"])
-        : ("belum" as const);
+      const status = resolveAttendance(
+        normalizeFather(String(entry.father_name ?? "")),
+        (family?.account_type as Family["account_type"]) ?? null,
+        overrides,
+      );
       const list = byClass.get(classId) ?? [];
       const name = String(entry.name ?? "").trim();
       if (name) {

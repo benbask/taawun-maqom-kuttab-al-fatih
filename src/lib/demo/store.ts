@@ -857,7 +857,7 @@ export const demoStore: Store = {
         target: db.settings.target_amount,
         donorCount: donorIds.size,
         studentCount: studentIds.size,
-        ots: buildOtsSummary([], db.families, donorIds),
+        ots: buildOtsSummary([], db.families, donorIds, []),
         perClass,
         umumTotal,
         umumCount,
@@ -873,6 +873,10 @@ export const demoStore: Store = {
           .slice(0, 10),
       };
     });
+  },
+
+  async listAttendanceOverrides() {
+    return [];
   },
 
   async getVerificationData(classId): Promise<VerificationData> {

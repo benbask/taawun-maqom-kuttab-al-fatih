@@ -238,6 +238,16 @@ export interface AuditLog {
   created_at: string;
 }
 
+export interface AttendanceOverride {
+  id: string;
+  father_key: string;
+  display_name: string | null;
+  account_type: AccountRole | null;
+  source: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ClassAttendanceSummary {
   total: number;
   registered: number;
@@ -470,6 +480,7 @@ export interface Store {
   resetWaSession(): Promise<void>;
 
   getPublicStats(options?: { includeDemo?: boolean }): Promise<PublicStats>;
+  listAttendanceOverrides(): Promise<AttendanceOverride[]>;
   getVerificationData(classId?: string | null): Promise<VerificationData>;
   getClassDetail(classId?: string | null): Promise<ClassDetailData>;
   getShareAttendance(): Promise<ShareAttendanceData>;

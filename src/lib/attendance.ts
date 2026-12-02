@@ -1,4 +1,5 @@
 import type {
+  AttendanceOverride,
   ClassAttendanceSummary,
   Family,
   OtsSummary,
@@ -33,9 +34,23 @@ export function attendanceStatus(role: Family["account_type"]): AttendanceStatus
   return "belum";
 }
 
+/** Penanda admin menang atas status akun bila ada. */
+export function resolveAttendance(
+  key: string,
+  role: Family["account_type"],
+  overrides: AttendanceOverride[],
+): AttendanceStatus {
+  const override = overrides.find((item) => item.father_key === key);
+  if (override?.account_type !== undefined) {
+    return attendanceStatus(override.account_type);
+  }
+  return attendanceStatus(role);
+}
+
 export function buildAttendance(
   entries: StudentDirectoryEntry[],
   families: Family[],
+  overrides: AttendanceOverride[] = [],
 ): AttendanceRow[] {
   const byFather = new Map<
     string,
@@ -66,7 +81,11 @@ export function buildAttendance(
         fatherName: group.fatherName,
         children: group.children.sort((a, b) => a.localeCompare(b)),
         classes: Array.from(group.classes).sort((a, b) => a.localeCompare(b)),
-        status: family ? attendanceStatus(family.account_type) : ("belum" as AttendanceStatus),
+        status: resolveAttendance(
+          key,
+          family?.account_type ?? null,
+          overrides,
+        ),
         familyId: family?.id ?? null,
         phone: family?.phone ?? null,
         updatedAt: family?.updated_at ?? null,
@@ -83,6 +102,7 @@ export function buildClassAttendance(
   entries: StudentDirectoryEntry[],
   families: Family[],
   className: string,
+  overrides: AttendanceOverride[] = [],
 ): ClassAttendanceSummary {
   const wanted = className.trim().toLowerCase();
   const fathers = new Set<string>();
@@ -104,12 +124,15 @@ export function buildClassAttendance(
   let belumMemilih = 0;
   for (const father of fathers) {
     const family = familyByFather.get(father);
-    if (!family) continue;
-    registered += 1;
-    const status = attendanceStatus(family.account_type);
+    if (family) registered += 1;
+    const status = resolveAttendance(
+      father,
+      family?.account_type ?? null,
+      overrides,
+    );
     if (status === "hadir") hadir += 1;
     else if (status === "tidak") tidak += 1;
-    else belumMemilih += 1;
+    else if (family) belumMemilih += 1;
   }
 
   return {
@@ -131,8 +154,9 @@ export function buildOtsSummary(
   entries: StudentDirectoryEntry[],
   families: Family[],
   donorFamilyIds: Iterable<string>,
+  overrides: AttendanceOverride[] = [],
 ): OtsSummary {
-  const rows = buildAttendance(entries, families);
+  const rows = buildAttendance(entries, families, overrides);
   const donors = new Set(donorFamilyIds);
 
   return {

@@ -16,11 +16,12 @@ export const metadata: Metadata = {
 
 export default async function AdminAttendancePage() {
   const store = getStore();
-  const [entries, families] = await Promise.all([
+  const [entries, families, overrides] = await Promise.all([
     store.listStudentDirectory().catch(() => []),
     store.listAllFamilies().catch(() => []),
+    store.listAttendanceOverrides().catch(() => []),
   ]);
-  const rows = buildAttendance(entries, families);
+  const rows = buildAttendance(entries, families, overrides);
   const hadir = rows.filter((row) => row.status === "hadir").length;
   const tidak = rows.filter((row) => row.status === "tidak").length;
   const belum = rows.filter((row) => row.status === "belum").length;
