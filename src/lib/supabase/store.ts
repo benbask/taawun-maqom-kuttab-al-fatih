@@ -1246,7 +1246,7 @@ export const supabaseStore: Store = {
   },
 
   async getShareAttendance(): Promise<ShareAttendanceData> {
-    const [classes, directory, families] = await Promise.all([
+    const [classes, directory, families, invoices] = await Promise.all([
       must(
         await db()
           .from("classes")
@@ -1256,8 +1256,21 @@ export const supabaseStore: Store = {
       ),
       must(await db().from("student_directory").select("*")),
       must(await db().from("families").select("*")),
+      must(
+        await db()
+          .from("invoices")
+          .select("family_id, status, proof_uploaded_at")
+          .in("status", ["verified", "waiting_verification"])
+          .not("proof_uploaded_at", "is", null)
+          .eq("is_demo", false),
+      ),
     ]);
     const overrides = await fetchAttendanceOverrides();
+    const paidFamilyIds = new Set(
+      (invoices as Array<Record<string, unknown>>)
+        .map((invoice) => String(invoice.family_id ?? ""))
+        .filter(Boolean),
+    );
 
     const classByName = new Map(
       (classes as Array<Record<string, unknown>>)
@@ -1293,7 +1306,12 @@ export const supabaseStore: Store = {
       const list = byClass.get(classId) ?? [];
       const name = String(entry.name ?? "").trim();
       if (name) {
-        list.push({ name, status });
+        list.push({
+          name,
+          status,
+          registered: Boolean(family),
+          bertaawun: Boolean(family && paidFamilyIds.has(String(family.id))),
+        });
         byClass.set(classId, list);
       }
     }

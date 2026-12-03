@@ -96,9 +96,10 @@ describe("pesan bagikan WhatsApp", () => {
       participationPercent: 60,
       attendance: {
         children: [
-          { name: "Alya Fuadah", status: "hadir" },
-          { name: "Budi Santoso", status: "tidak" },
-          { name: "Sari", status: "belum" },
+          { name: "Alya Fuadah", status: "hadir", registered: true, bertaawun: true },
+          { name: "Budi Santoso", status: "tidak", registered: true, bertaawun: true },
+          { name: "Sari", status: "belum", registered: false, bertaawun: false },
+          { name: "Umar", status: "hadir", registered: true, bertaawun: false },
         ],
         updatedAt: "2026-11-30T02:15:00.000Z",
       },
@@ -106,9 +107,15 @@ describe("pesan bagikan WhatsApp", () => {
     });
 
     expect(message).toContain("Daftar kehadiran (dari data website)");
+    expect(message).toContain("*Keterangan:*");
+    expect(message).toContain("✅ Sudah berta'awun & ikut");
+    expect(message).toContain("🤝 Sudah berta'awun, tidak ikut");
+    expect(message).toContain("⏳ Belum daftar & belum berta'awun");
+    expect(message).toContain("⏰ Sudah daftar, menunggu bukti transfer");
     expect(message).toContain("1 - Alya Fuadah ✅");
-    expect(message).toContain("2 - Budi Santoso ✖️");
-    expect(message).toContain("3 - Sari ❓");
+    expect(message).toContain("2 - Budi Santoso 🤝");
+    expect(message).toContain("3 - Sari ⏳");
+    expect(message).toContain("4 - Umar ⏰");
     expect(message).toMatch(/_data diperbarui .+_/);
   });
 });

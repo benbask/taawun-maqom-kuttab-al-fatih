@@ -313,6 +313,10 @@ export interface PublicStats {
 export interface ShareAttendanceItem {
   name: string;
   status: "hadir" | "tidak" | "belum";
+  /** Ayah sudah punya akun/family terdaftar. */
+  registered?: boolean;
+  /** Ayah sudah upload bukti transfer (verified/waiting_verification). */
+  bertaawun?: boolean;
 }
 
 export interface ShareAttendanceClass {

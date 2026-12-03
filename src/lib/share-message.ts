@@ -61,6 +61,27 @@ export function buildWhatsAppShareMessage({
   return source.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
+/** Penanda status pada daftar kehadiran share kelas. */
+type AttendanceChild = {
+  name: string;
+  status: "hadir" | "tidak" | "belum";
+  registered?: boolean;
+  bertaawun?: boolean;
+};
+
+const CLASS_ATTENDANCE_LEGEND = [
+  "*Keterangan:*",
+  "✅ Sudah berta'awun & ikut",
+  "🤝 Sudah berta'awun, tidak ikut",
+  "⏳ Belum daftar & belum berta'awun",
+  "⏰ Sudah daftar, menunggu bukti transfer",
+].join("\n");
+
+function attendanceMarker(child: AttendanceChild) {
+  if (child.bertaawun) return child.status === "tidak" ? "🤝" : "✅";
+  return child.registered ? "⏰" : "⏳";
+}
+
 /** Pesan khusus untuk mengajak ayah di satu kelas. */
 export function buildClassShareMessage({
   className,
@@ -87,7 +108,7 @@ export function buildClassShareMessage({
     hadirPercent: number;
   };
   attendance?: {
-    children: Array<{ name: string; status: "hadir" | "tidak" | "belum" }>;
+    children: AttendanceChild[];
     updatedAt: string;
   };
   url: string;
@@ -98,12 +119,11 @@ export function buildClassShareMessage({
     : "";
   const attendanceList = attendance?.children.length
     ? `\n📋 *Daftar kehadiran (dari data website)*\n` +
+      `${CLASS_ATTENDANCE_LEGEND}\n\n` +
       attendance.children
         .map(
           (child, index) =>
-            `${index + 1} - ${child.name} ${
-              child.status === "hadir" ? "✅" : child.status === "tidak" ? "✖️" : "❓"
-            }`,
+            `${index + 1} - ${child.name} ${attendanceMarker(child)}`,
         )
         .join("\n") +
       `\n\n_data diperbarui ${formatDateTime(attendance.updatedAt)}_`
