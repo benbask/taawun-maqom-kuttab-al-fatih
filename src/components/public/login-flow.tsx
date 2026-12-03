@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { GoogleSignInButton } from "@/components/public/google-signin-button";
@@ -21,14 +20,15 @@ export function LoginFlow({
   bindMode?: boolean;
   googleName?: string | null;
 }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/akun";
 
   function finish() {
-    router.push(safeNext);
-    router.refresh();
+    // Navigasi dokumen penuh: cookie sesi baru harus terbaca server sebelum
+    // halaman tujuan dirender. router.push + refresh balapan dengan redirect
+    // halaman /masuk dan bisa menyisakan halaman kosong.
+    window.location.assign(safeNext);
   }
 
   async function handleGoogle(credential: string) {
@@ -52,8 +52,8 @@ export function LoginFlow({
         toast.success("Berhasil masuk dengan Google.");
         finish();
       } else {
-        router.push(`/masuk?google=bind&next=${encodeURIComponent(safeNext)}`);
-        router.refresh();
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- pindah ke mode penghubungan Google setelah cookie sesi diset.
+        window.location.assign(`/masuk?google=bind&next=${encodeURIComponent(safeNext)}`);
       }
     } catch {
       toast.error("Tidak dapat menghubungi server.");
@@ -142,8 +142,8 @@ export function LoginFlow({
         submitLabel="Masuk"
         onAuthenticated={async (result) => {
           if (!result.role) {
-            router.push("/daftar");
-            router.refresh();
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- lanjut ke pendaftaran setelah cookie sesi diset.
+            window.location.assign("/daftar");
             return;
           }
           finish();

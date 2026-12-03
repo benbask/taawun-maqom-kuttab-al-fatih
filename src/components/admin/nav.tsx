@@ -119,7 +119,6 @@ export function AdminNav({
       <div className={cn("mt-4 border-t border-white/10 pt-4", rail && "mt-auto")}>
         <Link
           href="/"
-          target="_blank"
           onClick={onNavigate}
           title="Lihat situs publik"
           className={cn(

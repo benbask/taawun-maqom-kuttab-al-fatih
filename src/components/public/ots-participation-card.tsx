@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ChevronDown,
   HandHeart,
@@ -10,6 +11,7 @@ import {
   UserX,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { buttonClasses } from "@/components/ui/button";
 import type { OtsParticipant, OtsSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +53,14 @@ const TILES: Array<{ key: CategoryKey; label: string; value: keyof OtsSummary; i
 const triggerBase =
   "cursor-pointer rounded-lg text-left transition duration-150 ease-out hover:bg-emerald-100/70 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700";
 
-export function OtsParticipationCard({ ots }: { ots: OtsSummary }) {
+export function OtsParticipationCard({
+  ots,
+  locked = false,
+}: {
+  ots: OtsSummary;
+  /** Nama partisipan hanya tersedia setelah pengunjung masuk ke akun. */
+  locked?: boolean;
+}) {
   const [open, setOpen] = useState<CategoryKey | null>(null);
   const participants = useMemo(() => ots.participants ?? [], [ots.participants]);
 
@@ -139,11 +148,25 @@ export function OtsParticipationCard({ ots }: { ots: OtsSummary }) {
             <p className="text-xs font-extrabold text-emerald-950">
               Nama partisipan · {active.label}
             </p>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-              {names.length}
-            </span>
+            {!locked && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                {names.length}
+              </span>
+            )}
           </div>
-          {names.length > 0 ? (
+          {locked ? (
+            <div className="mt-2">
+              <p className="text-xs leading-relaxed text-stone-500">
+                Daftar nama partisipan hanya bisa dilihat setelah masuk ke akun.
+              </p>
+              <Link
+                href="/masuk?next=/"
+                className={buttonClasses("primary", "sm", "mt-3 w-full")}
+              >
+                Masuk untuk melihat nama
+              </Link>
+            </div>
+          ) : names.length > 0 ? (
             <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto">
               {names.map((name, index) => (
                 <li
@@ -162,7 +185,9 @@ export function OtsParticipationCard({ ots }: { ots: OtsSummary }) {
       )}
 
       <p className="mt-2 text-[10px] leading-tight text-stone-400">
-        Klik informasi untuk melihat nama partisipan.
+        {locked
+          ? "Masuk ke akun untuk melihat nama partisipan."
+          : "Klik informasi untuk melihat nama partisipan."}
       </p>
     </div>
   );

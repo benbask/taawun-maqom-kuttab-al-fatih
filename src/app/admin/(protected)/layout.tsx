@@ -40,7 +40,6 @@ export default async function AdminProtectedLayout({
             <div className="flex items-center gap-2">
               <Link
                 href="/"
-                target="_blank"
                 aria-label="Buka situs publik"
                 title="Buka situs publik"
                 className={buttonClasses(

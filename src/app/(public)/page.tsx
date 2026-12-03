@@ -34,7 +34,8 @@ import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { isDemoMode } from "@/lib/env";
 import { safePublicStats, safeSettings, safeShareAttendance } from "@/lib/safe";
 import { shareCardVersion } from "@/lib/share-card";
-import { getUserSession } from "@/lib/session";
+import type { OtsSummary } from "@/lib/types";
+import { getUserSession, getAdminSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,21 @@ export default async function HomePage() {
   const stats = await safePublicStats(settings.target_amount);
   const shareAttendance = await safeShareAttendance();
   const session = await getUserSession();
+  const adminSession = await getAdminSession();
+  const canViewOtsNames = Boolean(session || adminSession);
+  // Nama partisipan OTS hanya dikirim ke browser setelah login.
+  // Untuk pengunjung anonim, cukup kirim angka agregatnya saja.
+  const otsCounts: OtsSummary = {
+    total: stats.ots.total,
+    terdaftar: stats.ots.terdaftar,
+    hadir: stats.ots.hadir,
+    tidak: stats.ots.tidak,
+    belumDaftar: stats.ots.belumDaftar,
+    bertaawun: stats.ots.bertaawun,
+  };
+  const otsCard: OtsSummary = canViewOtsNames
+    ? { ...otsCounts, participants: stats.ots.participants }
+    : otsCounts;
   const classes = await getStore()
     .listClasses(true)
     .catch(() => []);
@@ -281,12 +297,12 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <OtsParticipationCard ots={stats.ots} />
+            <OtsParticipationCard ots={otsCard} locked={!canViewOtsNames} />
 
             <ShareProgressButton
               total={stats.total}
               percent={percent}
-              ots={stats.ots}
+              ots={otsCounts}
               template={settings.share_wa_template}
             />
 

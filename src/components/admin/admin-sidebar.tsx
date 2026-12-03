@@ -28,7 +28,6 @@ function AccountCard({
       <div className="mt-2 flex items-center justify-between gap-2">
         <Link
           href="/"
-          target="_blank"
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200/80 hover:text-amber-100"
         >
           Situs publik <ArrowUpRight className="h-3 w-3" />

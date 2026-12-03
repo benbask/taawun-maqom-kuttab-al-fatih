@@ -251,7 +251,6 @@ export default async function AdminDashboardPage() {
             </p>
             <Link
               href="/"
-              target="_blank"
               className={buttonClasses("secondary", "sm", "mt-3 w-full")}
             >
               Lihat beranda <ArrowRight className="h-3.5 w-3.5" />
