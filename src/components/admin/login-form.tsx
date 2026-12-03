@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff, KeyRound, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/field";
 
 export function AdminLoginForm({ demo }: { demo: boolean }) {
-  const router = useRouter();
   const [username, setUsername] = useState(demo ? "admin" : "");
   const [password, setPassword] = useState(demo ? "Taawun123!" : "");
   const [show, setShow] = useState(false);
@@ -31,8 +29,8 @@ export function AdminLoginForm({ demo }: { demo: boolean }) {
         return;
       }
       toast.success("Selamat datang kembali.");
-      router.push("/admin");
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- muat dokumen penuh agar cookie sesi baru pasti dipakai; router.push + refresh balapan dengan redirect /admin/login.
+      window.location.assign("/admin");
     } catch {
       setError("Tidak dapat menghubungi server.");
     } finally {

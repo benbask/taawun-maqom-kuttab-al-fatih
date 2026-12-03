@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/field";
 
 export function AdminSetupForm() {
-  const router = useRouter();
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -35,8 +33,8 @@ export function AdminSetupForm() {
         return;
       }
       toast.success("Akun admin berhasil dibuat.");
-      router.push("/admin");
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- muat dokumen penuh agar cookie sesi baru pasti dipakai.
+      window.location.assign("/admin");
     } catch {
       setError("Tidak dapat menghubungi server.");
     } finally {

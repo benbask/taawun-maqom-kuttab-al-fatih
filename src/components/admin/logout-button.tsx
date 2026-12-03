@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
@@ -16,7 +15,6 @@ export function LogoutButton({
   iconOnly?: boolean;
   className?: string;
 }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function logout() {
@@ -25,8 +23,8 @@ export function LogoutButton({
     try {
       await fetch("/api/admin/logout", { method: "POST" });
       toast.success("Anda telah keluar.");
-      router.push("/admin/login");
-      router.refresh();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- muat dokumen penuh agar cookie sesi yang sudah dihapus tidak tersimulasikan cache router.
+      window.location.assign("/admin/login");
     } catch {
       toast.error("Gagal keluar.");
       setLoading(false);
